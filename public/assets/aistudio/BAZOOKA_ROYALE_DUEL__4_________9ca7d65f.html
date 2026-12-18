@@ -1,0 +1,4538 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BAZOOKA ROYALE DUEL</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #050811;
+      color: #f8fafc;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 680px;
+      height: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 2px;
+      gap: 4px;
+      position: relative;
+    }
+
+    /* 共通ボタン */
+    .btn {
+      appearance: none;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.07s ease, background-color 0.12s ease, opacity 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: inherit;
+    }
+    .btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .skill-svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    .skill-svg-sm { width: 14px; height: 14px; }
+    .skill-svg-md { width: 20px; height: 20px; }
+    .skill-svg-lg { width: 24px; height: 24px; }
+
+    /* ==========================================
+       タイトル画面・オンラインロビー
+       ========================================== */
+    .screen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: radial-gradient(circle at 50% 20%, #0f172a 0%, #050811 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow-y: auto;
+      touch-action: pan-y;
+    }
+
+    .title-card {
+      width: 100%;
+      max-width: 410px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid rgba(56, 189, 248, 0.5);
+      border-radius: 20px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: popIn 0.2s ease-out forwards;
+    }
+
+    .brand-wrap { text-align: center; }
+    .brand-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 99px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #67e8f9;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      margin-bottom: 4px;
+    }
+    .brand-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #22d3ee, #f8fafc, #fb7185);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    /* 4ビルド選択UI */
+    .build-picker-wrap {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 8px;
+    }
+    .build-picker-title {
+      font-size: 10px;
+      font-weight: 900;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .build-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+    .build-tab {
+      flex: 1;
+      padding: 5px 6px;
+      font-size: 10px;
+      font-weight: 900;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #94a3b8;
+      cursor: pointer;
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+    .build-tab.active-p1 {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: #22d3ee;
+      color: #67e8f9;
+    }
+    .build-tab.active-p2 {
+      background: rgba(251, 113, 133, 0.18);
+      border-color: #fb7185;
+      color: #fda4af;
+    }
+    .build-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .build-btn {
+      text-align: left;
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: 1.5px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-family: inherit;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.12s ease, transform 0.08s ease;
+    }
+    .build-btn:active { transform: scale(0.97); }
+    .build-btn.selected-p1 {
+      border-color: #22d3ee;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(30, 41, 59, 0.96));
+    }
+    .build-btn.selected-p2 {
+      border-color: #fb7185;
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.22), rgba(30, 41, 59, 0.96));
+    }
+    .build-btn-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 900;
+      gap: 3px;
+    }
+    .build-btn-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .build-btn-sub {
+      font-size: 9px;
+      color: #94a3b8;
+      line-height: 1.25;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .setting-label { font-size: 12px; font-weight: 800; color: #e2e8f0; }
+    .setting-desc { font-size: 10px; color: #94a3b8; margin-top: 1px; }
+
+    .btn-mode-local {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: #ffffff;
+      background: linear-gradient(90deg, #0284c7, #2563eb);
+      border-color: rgba(125, 211, 252, 0.65);
+    }
+    .btn-mode-online {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: #ffffff;
+      background: linear-gradient(90deg, #e11d48, #9333ea);
+      border-color: rgba(244, 114, 182, 0.65);
+    }
+    .btn-codex {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #fde68a;
+      background: rgba(120, 53, 15, 0.35);
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    .lobby-section { display: flex; flex-direction: column; gap: 9px; }
+
+    .room-code-box {
+      background: #020617;
+      border: 1.5px solid rgba(34, 211, 238, 0.6);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+    .room-code-num {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: #22d3ee;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0 8px;
+      padding-left: 0.22em;
+    }
+
+    .join-row { display: flex; gap: 6px; }
+    .room-input {
+      flex: 1;
+      background: #020617;
+      border: 1.5px solid #475569;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-align: center;
+      padding: 8px;
+      font-family: inherit;
+      outline: none;
+      width: 100%;
+    }
+    .room-input:focus { border-color: #22d3ee; }
+
+    .status-msg {
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      min-height: 16px;
+      color: #94a3b8;
+    }
+    .status-msg.err { color: #fb7185; }
+    .status-msg.ok { color: #6ee7b7; }
+
+    /* ==========================================
+       図鑑モーダル
+       ========================================== */
+    .codex-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88dvh;
+      background: #0f172a;
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      animation: popIn 0.18s ease-out forwards;
+    }
+    .codex-tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      flex-shrink: 0;
+    }
+    .codex-tab {
+      flex: 1;
+      min-width: fit-content;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #94a3b8;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .codex-tab.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .codex-list {
+      flex: 1;
+      overflow-y: auto;
+      touch-action: pan-y;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 2px;
+    }
+    .codex-item {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .codex-lv-list { display: flex; flex-direction: column; gap: 4px; }
+    .codex-lv-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 7px;
+      padding: 4px 7px;
+    }
+    .codex-lv-badge {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(251, 191, 36, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+    .codex-note {
+      font-size: 10px;
+      font-weight: 800;
+      color: #fda4af;
+      background: rgba(225, 29, 72, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      border-radius: 6px;
+      padding: 3px 7px;
+    }
+
+    /* ==========================================
+       ヘッダーHUD
+       ========================================== */
+    header {
+      width: 100%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .top-bar {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(71, 85, 105, 0.7);
+      border-radius: 12px;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 11px;
+      flex-wrap: wrap;
+    }
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .round-badge {
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: rgba(49, 46, 129, 0.9);
+      border: 1px solid rgba(129, 140, 248, 0.55);
+      color: #c7d2fe;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .round-badge b { color: #ffffff; }
+    .hp-badge { color: #94a3b8; font-weight: 800; white-space: nowrap; }
+    .hp-badge b { color: #fcd34d; margin-left: 1px; }
+
+    .ac-badge {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(124, 45, 18, 0.8);
+      border: 1px solid rgba(251, 146, 60, 0.65);
+      color: #fed7aa;
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .ac-badge b { color: #fde047; font-size: 11px; }
+    .ac-milestone { font-size: 8px; color: #fdba74; opacity: 0.9; }
+
+    .net-badge {
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #6ee7b7;
+    }
+    .btn-share { padding: 3px 6px; font-size: 10px; border-radius: 7px; white-space: nowrap; }
+    .btn-share.shared-on {
+      background: rgba(6, 78, 59, 0.9);
+      border-color: rgba(52, 211, 153, 0.7);
+      color: #6ee7b7;
+    }
+    .btn-leave {
+      padding: 3px 6px;
+      font-size: 10px;
+      border-radius: 7px;
+      background: rgba(159, 18, 57, 0.75);
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #fecdd3;
+      white-space: nowrap;
+    }
+
+    .timer-wrap { display: flex; align-items: center; gap: 4px; }
+    .timer-bar-bg {
+      width: 26px;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    .timer-bar-fill { height: 100%; width: 100%; background: #22d3ee; }
+    .timer-text {
+      font-size: 11px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      width: 28px;
+      text-align: right;
+      color: #e2e8f0;
+    }
+    .timer-urgent { color: #fb7185 !important; animation: pulseUrgent 0.45s ease-in-out infinite; }
+    .btn-icon { padding: 3px 6px; font-size: 11px; border-radius: 8px; }
+
+    /* プレイヤーカード */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      width: 100%;
+    }
+    .p-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(51, 65, 85, 0.85);
+      border-radius: 12px;
+      padding: 4px 7px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .p-card.p1-active {
+      border-color: #00e5ff;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(15, 23, 42, 0.96));
+    }
+    .p-card.p2-active {
+      border-color: #ff4d6d;
+      background: linear-gradient(135deg, rgba(255, 77, 109, 0.16), rgba(15, 23, 42, 0.96));
+    }
+    .p-card.aura-combo { animation: auraGold 1.8s ease-in-out infinite; }
+    .p-card.aura-allmine { animation: auraCrimson 1.8s ease-in-out infinite; }
+    .p-card.aura-overdrive { animation: auraOverdrive 1.1s ease-in-out infinite; }
+
+    @keyframes auraGold {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.45), inset 0 0 12px rgba(250, 204, 21, 0.15); }
+      50%      { box-shadow: 0 0 12px 1px rgba(250, 204, 21, 0.85), inset 0 0 18px rgba(250, 204, 21, 0.28); }
+    }
+    @keyframes auraCrimson {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(217, 70, 239, 0.45), inset 0 0 12px rgba(244, 63, 94, 0.18); }
+      50%      { box-shadow: 0 0 12px 1px rgba(244, 63, 94, 0.85), inset 0 0 18px rgba(217, 70, 239, 0.30); }
+    }
+    @keyframes auraOverdrive {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.65), inset 0 0 12px rgba(250, 204, 21, 0.22); }
+      50%      { box-shadow: 0 0 14px 2px rgba(249, 115, 22, 0.95), inset 0 0 20px rgba(250, 204, 21, 0.42); }
+    }
+
+    .p-row-top { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+    .p-label {
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .p1-text { color: #22d3ee; }
+    .p2-text { color: #fb7185; }
+    .build-lv-pill {
+      padding: 0 4px;
+      border-radius: 4px;
+      background: rgba(249, 115, 22, 0.22);
+      border: 1px solid rgba(251, 146, 60, 0.65);
+      color: #fed7aa;
+      font-size: 9px;
+      font-weight: 900;
+    }
+    .od-badge {
+      display: none;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #ea580c, #eab308);
+      color: #020617;
+      font-size: 8px;
+      font-weight: 900;
+      animation: pulseUrgent 0.7s ease-in-out infinite;
+    }
+    .od-badge.show { display: inline-block; }
+    .you-badge {
+      display: none;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: #f59e0b;
+      color: #020617;
+      font-size: 8px;
+      font-weight: 900;
+    }
+    .you-badge.show { display: inline-block; }
+    .adv-badge {
+      display: none;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: rgba(225, 29, 72, 0.9);
+      color: #fff;
+      font-size: 8px;
+      font-weight: 900;
+    }
+    .adv-badge.show { display: inline-block; }
+
+    .shot-dots { display: flex; align-items: center; gap: 3px; }
+    .shot-dot { width: 7px; height: 7px; border-radius: 50%; background: #334155; }
+    .shot-dot.active-p1 { background: #00e5ff; }
+    .shot-dot.active-p2 { background: #ff4d6d; }
+
+    .p-row-mid { display: flex; align-items: baseline; justify-content: space-between; margin-top: 2px; }
+    .p-score {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .p-sp-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .p1-sp { background: rgba(8, 51, 68, 0.85); border: 1px solid rgba(34, 211, 238, 0.45); color: #a5f3fc; }
+    .p2-sp { background: rgba(76, 5, 25, 0.85); border: 1px solid rgba(251, 113, 133, 0.45); color: #fecdd3; }
+
+    .sp-bar-bg { width: 100%; height: 4px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 3px; }
+    .sp-bar-fill { height: 100%; width: 0%; transition: width 0.15s ease; }
+    .sp-fill-p1 { background: #22d3ee; }
+    .sp-fill-p2 { background: #fb7185; }
+
+    .p-row-bot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 3px; font-size: 9px; }
+    .p-stats { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
+    .skill-strip {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+      overflow: hidden;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid #334155;
+      border-radius: 5px;
+      padding: 1px 4px;
+      height: 19px;
+      font-size: 9px;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .mini-badge { display: inline-flex; align-items: center; gap: 1px; font-weight: 900; font-size: 9px; line-height: 1; }
+
+    /* キャンバス領域 */
+    #canvas-container {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #game-canvas {
+      display: block;
+      background: #070d1d;
+      border: 1px solid rgba(71, 85, 105, 0.85);
+      border-radius: 12px;
+      touch-action: none;
+    }
+    #aim-hint {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      color: #a5f3fc;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #turn-banner {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .banner-box {
+      width: 100%;
+      max-width: 300px;
+      border-radius: 16px;
+      border: 2px solid #22d3ee;
+      background: rgba(15, 23, 42, 0.94);
+      padding: 10px 14px;
+      text-align: center;
+    }
+    .banner-title { font-size: 19px; font-weight: 900; letter-spacing: 0.04em; }
+    .banner-sub { font-size: 11px; font-weight: 700; margin-top: 2px; opacity: 0.9; }
+
+    #opp-skill-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      background: rgba(2, 6, 23, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+    }
+    .opp-skill-box {
+      background: #0f172a;
+      border: 1.5px solid #fbbf24;
+      border-radius: 14px;
+      padding: 14px 20px;
+      text-align: center;
+    }
+
+    /* 下部操作パネル */
+    footer { width: 100%; flex-shrink: 0; }
+    .panel-aim {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(71, 85, 105, 0.8);
+      border-radius: 14px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .vernier-row { display: flex; align-items: center; gap: 5px; }
+    .btn-nudge { padding: 7px 9px; font-size: 11px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .vernier-pad {
+      flex: 1;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background-color: #091124;
+      background-image:
+        repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.22) 0px, rgba(148, 163, 184, 0.22) 1px, transparent 1px, transparent 10px),
+        repeating-linear-gradient(90deg, rgba(56, 189, 248, 0.38) 0px, rgba(56, 189, 248, 0.38) 1px, transparent 1px, transparent 50px);
+      background-position: 0px 0px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ew-resize;
+      touch-action: none;
+      overflow: hidden;
+    }
+    .vernier-label {
+      pointer-events: none;
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(203, 213, 225, 0.78);
+      letter-spacing: 0.06em;
+    }
+    .fire-row { display: flex; align-items: stretch; gap: 5px; }
+    .angle-box {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 4px 8px;
+      min-width: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .angle-box:active { transform: scale(0.95); border-color: #38bdf8; }
+    .angle-label { font-size: 8px; color: #94a3b8; font-weight: 800; line-height: 1; }
+    .angle-val { font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; margin-top: 2px; color: #22d3ee; }
+
+    .btn-fire {
+      flex: 1;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #06b6d4, #2563eb);
+      border: 1px solid rgba(103, 232, 249, 0.65);
+    }
+    .btn-fire.p2-fire {
+      background: linear-gradient(90deg, #f43f5e, #db2777);
+      border-color: rgba(253, 164, 175, 0.65);
+    }
+    .btn-fire.overdrive-fire {
+      background: linear-gradient(90deg, #ea580c, #f59e0b, #eab308);
+      border-color: #fef08a;
+      color: #020617;
+    }
+
+    .panel-waiting {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #475569;
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+    .panel-firing { width: 100%; display: flex; }
+    .btn-speed { width: 100%; padding: 11px 16px; font-size: 13px; border-radius: 12px; }
+    .btn-speed.speed-2x { background: rgba(180, 83, 9, 0.9); border-color: #fbbf24; color: #fef3c7; }
+    .btn-speed.speed-3x { background: rgba(190, 18, 60, 0.9); border-color: #fb7185; color: #ffe4e6; }
+
+    /* モーダル共通 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(2, 6, 23, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      background: #0f172a;
+      border: 1.5px solid #475569;
+      border-radius: 18px;
+      padding: 16px;
+      animation: popIn 0.18s ease-out forwards;
+    }
+    .modal-card.skill-border { border-color: rgba(251, 191, 36, 0.75); }
+    .modal-header { text-align: center; margin-bottom: 10px; }
+    .modal-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 99px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .modal-title { font-size: 18px; font-weight: 900; color: #ffffff; }
+    .modal-sub { font-size: 11px; font-weight: 700; margin-top: 2px; color: #94a3b8; }
+
+    .skill-timer-wrap { margin-bottom: 10px; }
+    .skill-timer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .skill-timer-sec { font-variant-numeric: tabular-nums; color: #fcd34d; font-weight: 900; }
+    .skill-timer-bar-bg { width: 100%; height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; border: 1px solid #334155; }
+    .skill-timer-bar-fill { height: 100%; width: 100%; background: #fbbf24; }
+
+    .skill-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .skill-option {
+      width: 100%;
+      text-align: left;
+      background: #1e293b;
+      border: 1.5px solid #334155;
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+      color: #f8fafc;
+      font-family: inherit;
+    }
+    .skill-option:active { transform: scale(0.97); }
+    .skill-opt-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .skill-opt-name { font-size: 13px; font-weight: 900; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .cat-tag { font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 5px; border: 1px solid transparent; }
+    .cat-base { background: rgba(14, 165, 233, 0.22); border-color: rgba(56, 189, 248, 0.65); color: #bae6fd; }
+    .cat-orbit { background: rgba(168, 85, 247, 0.22); border-color: rgba(192, 132, 252, 0.65); color: #e9d5ff; }
+    .cat-gimmick { background: rgba(245, 158, 11, 0.22); border-color: rgba(251, 191, 36, 0.65); color: #fde68a; }
+    .cat-tactics { background: rgba(244, 63, 94, 0.22); border-color: rgba(251, 113, 133, 0.65); color: #fecdd3; }
+
+    .skill-lv-tag { font-size: 10px; font-weight: 900; color: #fcd34d; white-space: nowrap; }
+    .skill-opt-desc { font-size: 11px; color: #cbd5e1; line-height: 1.35; }
+    .btn-reroll { width: 100%; padding: 10px; font-size: 12px; background: rgba(49, 46, 129, 0.9); border-color: rgba(129, 140, 248, 0.65); color: #e0e7ff; }
+
+    .detail-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+    .detail-list { display: flex; flex-direction: column; gap: 6px; max-height: 55vh; overflow-y: auto; touch-action: pan-y; }
+    .detail-item { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 8px 10px; }
+
+    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 14px; }
+    .result-box { background: #1e293b; border-radius: 12px; padding: 9px 8px; text-align: center; border: 1px solid #334155; }
+    .result-score { font-size: 21px; font-weight: 900; color: #fff; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .result-meta { font-size: 10px; color: #94a3b8; margin-top: 3px; line-height: 1.4; }
+    .result-skills { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: 6px; min-height: 18px; }
+    .btn-retry { width: 100%; padding: 12px; font-size: 14px; color: #fff; border: none; background: linear-gradient(90deg, #06b6d4, #3b82f6, #f43f5e); }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes pulseUrgent {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+  </style>
+</head>
+<body>
+  <!-- タイトル画面・オンラインロビー -->
+  <div id="screen-title" class="screen-overlay">
+    <div class="title-card">
+      <div class="brand-wrap">
+        <span class="brand-pill">5-7 MIN ROGUELIKE BLOCK DUEL</span>
+        <div class="brand-title">BAZOOKA ROYALE<br/>DUEL</div>
+        <div class="brand-sub">HP x1.36 SCALING ・ 4 BUILDS (Lv1-5) ・ 12 SKILLS</div>
+      </div>
+
+      <!-- メインメニュー -->
+      <div id="lobby-main" class="lobby-section">
+        <div class="build-picker-wrap">
+          <div class="build-picker-title">
+            <span>⚔️ ビルドを選択（P1 / P2）</span>
+            <span style="color:#fdba74;">一掃5→Lv3 / 8→Lv4 / 10→Lv5</span>
+          </div>
+          <div class="build-tabs">
+            <button id="tab-build-p1" class="build-tab active-p1" type="button">P1 / オンライン: 💥パワー</button>
+            <button id="tab-build-p2" class="build-tab" type="button">P2（ローカル）: 💥パワー</button>
+          </div>
+          <div class="build-grid">
+            <button id="btn-build-power" class="build-btn selected-p1" data-build="power" type="button">
+              <div class="build-btn-head">
+                <span class="build-btn-name" style="color:#fb923c;">💥 パワー型</span>
+                <span class="build-sel-mark" style="font-size:9px; color:#fde047;">選択中</span>
+              </div>
+              <div class="build-btn-sub">火力1.5x・弾1.3x・初期1発<br/>一掃でワンパン必殺弾＆爆発</div>
+            </button>
+            <button id="btn-build-trick" class="build-btn" data-build="trick" type="button">
+              <div class="build-btn-head">
+                <span class="build-btn-name" style="color:#c084fc;">🎯 トリック型</span>
+                <span class="build-sel-mark" style="font-size:9px; color:#fde047;"></span>
+              </div>
+              <div class="build-btn-sub">壁反射で火力UP・貫通特化<br/>一掃でレーザー貫通＆分裂</div>
+            </button>
+            <button id="btn-build-rush" class="build-btn" data-build="rush" type="button">
+              <div class="build-btn-head">
+                <span class="build-btn-name" style="color:#facc15;">🔥 ラッシュ型</span>
+                <span class="build-sel-mark" style="font-size:9px; color:#fde047;"></span>
+              </div>
+              <div class="build-btn-sub">初期4発・高速連射・コンボ<br/>一掃でフルオート＆分裂連撃</div>
+            </button>
+            <button id="btn-build-disrupt" class="build-btn" data-build="disrupt" type="button">
+              <div class="build-btn-head">
+                <span class="build-btn-name" style="color:#f43f5e;">😈 妨害型</span>
+                <span class="build-sel-mark" style="font-size:9px; color:#fde047;"></span>
+              </div>
+              <div class="build-btn-sub">相手SP1.5x＆SP強奪<br/>一掃でペイント侵食＆衝撃波</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">スキル共通化モード</div>
+            <div class="setting-desc">ONにすると両者が同じスキル構成で対戦</div>
+          </div>
+          <button id="btn-title-share" class="btn btn-share" type="button" style="padding:6px 10px; font-size:11px;">共通化: OFF</button>
+        </div>
+
+        <button id="btn-start-local" class="btn btn-mode-local" type="button">
+          <span>📱</span><span>1台で対戦（ローカル）</span>
+        </button>
+
+        <button id="btn-open-online" class="btn btn-mode-online" type="button">
+          <span>🌐</span><span>オンライン対戦（4桁ルーム）</span>
+        </button>
+
+        <button id="btn-open-codex" class="btn btn-codex" type="button">
+          <span>📖</span><span>スキル・ビルド図鑑（レベル別効果）</span>
+        </button>
+      </div>
+
+      <!-- オンラインロビー -->
+      <div id="lobby-online" class="lobby-section hidden">
+        <button id="btn-create-room" class="btn btn-mode-local" type="button">
+          <span>🏠</span><span>ルームを作成（あなたが P1）</span>
+        </button>
+        <div style="text-align:center; font-size:10px; color:#64748b; font-weight:800;">── または 4桁コードで参加（あなたが P2） ──</div>
+        <div class="join-row">
+          <input id="input-room-code" class="room-input" type="tel" inputmode="numeric" maxlength="4" placeholder="0000" />
+          <button id="btn-join-room" class="btn btn-mode-online" type="button" style="width:auto; padding:0 16px;">参加</button>
+        </div>
+        <div id="lobby-status" class="status-msg">接続準備中...</div>
+        <button id="btn-back-main" class="btn" type="button" style="width:100%; padding:9px; font-size:12px;">← タイトルへ戻る</button>
+      </div>
+
+      <!-- ルーム待機中 -->
+      <div id="lobby-waiting" class="lobby-section hidden">
+        <div class="room-code-box">
+          <div style="font-size:11px; font-weight:800; color:#94a3b8;">ルームコード（相手に伝えてください）</div>
+          <div id="display-room-code" class="room-code-num">----</div>
+          <button id="btn-copy-code" class="btn" type="button" style="padding:6px 14px; font-size:11px; border-color:#22d3ee; color:#67e8f9;">📋 コードをコピー</button>
+        </div>
+        <div id="waiting-status" class="status-msg ok">対戦相手（P2）の参加を待機中...</div>
+        <button id="btn-cancel-room" class="btn" type="button" style="width:100%; padding:9px; font-size:12px;">キャンセルして戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ゲーム本体 -->
+  <div id="app">
+    <header>
+      <div class="top-bar">
+        <div class="top-left">
+          <button id="btn-home" class="btn btn-icon" type="button" title="タイトルへ戻る">🏠</button>
+          <button id="btn-leave-online" class="btn btn-leave hidden" type="button">🚪退出</button>
+          <span class="round-badge">R<b id="ui-round">1</b>/5</span>
+          <span class="hp-badge">HP:<b id="ui-block-hp">10</b></span>
+          <span class="ac-badge" title="合計一掃回数（5→Lv3 / 8→Lv4 / 10→Lv5）">
+            <span>ALL CLEAR:</span>
+            <b id="ui-total-clear">0</b>
+            <span class="ac-milestone">(5/8/10)</span>
+          </span>
+          <span id="net-badge" class="net-badge hidden">🌐 ----</span>
+          <button id="btn-share-mode" class="btn btn-share" type="button">共通化: OFF</button>
+        </div>
+        <div class="top-right">
+          <div class="timer-wrap">
+            <div class="timer-bar-bg"><div id="timer-bar" class="timer-bar-fill"></div></div>
+            <span id="timer-text" class="timer-text">20.0</span>
+          </div>
+          <button id="btn-restart" class="btn btn-icon" type="button" title="リスタート">↻</button>
+          <button id="btn-mute" class="btn btn-icon" type="button" title="サウンド切替"><span id="mute-icon">🔊</span></button>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <div id="card-p1" class="p-card p1-active">
+          <div class="p-row-top">
+            <div class="p-label p1-text">
+              <span>P1</span>
+              <span id="build-lv-p1" class="build-lv-pill">💥パワー Lv.1</span>
+              <span id="od-p1" class="od-badge">🔥OD</span>
+              <span id="you-p1" class="you-badge">YOU</span>
+              <span id="adv-p1" class="adv-badge">x1.4</span>
+            </div>
+            <div id="dots-p1" class="shot-dots"></div>
+          </div>
+          <div class="p-row-mid">
+            <div id="score-p1" class="p-score">0</div>
+            <div class="p-sp-pill p1-sp">SP <span id="sp-p1">0/1</span></div>
+          </div>
+          <div class="sp-bar-bg"><div id="sp-bar-p1" class="sp-bar-fill sp-fill-p1"></div></div>
+          <div class="p-row-bot">
+            <span class="p-stats p1-text">●<b id="balls-p1">1</b> ⚔<b id="atk-p1">5</b></span>
+            <div id="skills-p1" class="skill-strip">-</div>
+          </div>
+        </div>
+
+        <div id="card-p2" class="p-card">
+          <div class="p-row-top">
+            <div class="p-label p2-text">
+              <span>P2</span>
+              <span id="build-lv-p2" class="build-lv-pill">💥パワー Lv.1</span>
+              <span id="od-p2" class="od-badge">🔥OD</span>
+              <span id="you-p2" class="you-badge">YOU</span>
+              <span id="adv-p2" class="adv-badge">x1.4</span>
+            </div>
+            <div id="dots-p2" class="shot-dots"></div>
+          </div>
+          <div class="p-row-mid">
+            <div id="score-p2" class="p-score">0</div>
+            <div class="p-sp-pill p2-sp">SP <span id="sp-p2">0/1</span></div>
+          </div>
+          <div class="sp-bar-bg"><div id="sp-bar-p2" class="sp-bar-fill sp-fill-p2"></div></div>
+          <div class="p-row-bot">
+            <span class="p-stats p2-text">●<b id="balls-p2">1</b> ⚔<b id="atk-p2">5</b></span>
+            <div id="skills-p2" class="skill-strip">-</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="canvas-container">
+      <canvas id="game-canvas"></canvas>
+      <div id="aim-hint">盤面ドラッグで粗調整 ／ 下のバーで0.01°精密調整</div>
+      <div id="turn-banner" class="hidden">
+        <div id="turn-banner-box" class="banner-box">
+          <div id="turn-banner-title" class="banner-title p1-text">PLAYER 1 TURN!</div>
+          <div id="turn-banner-sub" class="banner-sub">ROUND 1 / 5</div>
+        </div>
+      </div>
+      <div id="opp-skill-overlay" class="hidden">
+        <div class="opp-skill-box">
+          <div style="font-size:15px; font-weight:900; color:#fcd34d;">⭐ 相手がスキル選択中...</div>
+          <div id="opp-skill-timer-txt" style="font-size:12px; color:#cbd5e1; margin-top:4px; font-weight:800;">残り目安 5.0秒</div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div id="panel-aim" class="panel-aim">
+        <div class="vernier-row">
+          <button id="btn-nudge-m001" class="btn btn-nudge" type="button">-0.01°</button>
+          <div id="vernier-pad" class="vernier-pad">
+            <span class="vernier-label">◀ SLIDE 0.01° ▶</span>
+          </div>
+          <button id="btn-nudge-p001" class="btn btn-nudge" type="button">+0.01°</button>
+        </div>
+        <div class="fire-row">
+          <div id="angle-reset-box" class="angle-box" title="タップで0.00°にリセット">
+            <span class="angle-label">ANGLE (0°↺)</span>
+            <span id="ui-angle" class="angle-val">+0.00°</span>
+          </div>
+          <button id="btn-fire" class="btn btn-fire" type="button">
+            <span>🚀</span>
+            <span id="btn-fire-text">P1 FIRE! (残2射)</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="panel-waiting" class="panel-waiting hidden">⏳ 相手のターン待機中...</div>
+
+      <div id="panel-firing" class="panel-firing hidden">
+        <button id="btn-speed" class="btn btn-speed" type="button">
+          <span>⏩</span>
+          <span id="speed-label">速度: 1x</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 図鑑モーダル -->
+  <div id="modal-codex" class="modal-backdrop hidden">
+    <div class="codex-card">
+      <div class="detail-head" style="margin-bottom:0;">
+        <div>
+          <div class="modal-title" style="font-size:16px; color:#fde68a;">📖 スキル・ビルド図鑑</div>
+          <div class="modal-sub">HP: 初期10 × 1.36^一掃数 ／ 昇格: 5→Lv3, 8→Lv4, 10→Lv5</div>
+        </div>
+        <button id="btn-close-codex" class="btn btn-icon" type="button">✕ 閉じる</button>
+      </div>
+      <div id="codex-tabs" class="codex-tabs">
+        <button class="codex-tab active" data-cat="builds" type="button">⚔️4ビルド</button>
+        <button class="codex-tab" data-cat="all" type="button">全スキル(12)</button>
+        <button class="codex-tab" data-cat="base" type="button">基礎(3)</button>
+        <button class="codex-tab" data-cat="orbit" type="button">軌道(3)</button>
+        <button class="codex-tab" data-cat="gimmick" type="button">ギミック(3)</button>
+        <button class="codex-tab" data-cat="tactics" type="button">駆け引き(3)</button>
+      </div>
+      <div id="codex-list" class="codex-list"></div>
+    </div>
+  </div>
+
+  <!-- スキル3択モーダル -->
+  <div id="modal-skill" class="modal-backdrop hidden">
+    <div class="modal-card skill-border">
+      <div class="modal-header">
+        <span class="modal-pill">⭐ SKILL UPGRADE</span>
+        <div id="skill-modal-title" class="modal-title">強化スキルを選択</div>
+        <div id="skill-picker-label" class="modal-sub">PLAYER 1 のみ強化されます</div>
+      </div>
+      <div class="skill-timer-wrap">
+        <div class="skill-timer-head">
+          <span>選択制限時間（0秒でランダム選択）</span>
+          <span id="skill-timer-sec" class="skill-timer-sec">5.0s</span>
+        </div>
+        <div class="skill-timer-bar-bg">
+          <div id="skill-timer-bar" class="skill-timer-bar-fill"></div>
+        </div>
+      </div>
+      <div id="skill-list" class="skill-list"></div>
+      <button id="btn-reroll" class="btn btn-reroll" type="button">🔄 リロール (残3回 / -0pt)</button>
+    </div>
+  </div>
+
+  <!-- 所持スキル詳細モーダル -->
+  <div id="modal-skill-detail" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="detail-head">
+        <div>
+          <div id="detail-title" class="modal-title" style="font-size:16px;">PLAYER 1 ビルド＆スキル</div>
+          <div id="detail-sub" class="modal-sub">累計COMBO: 0</div>
+        </div>
+        <button id="btn-close-detail" class="btn btn-icon" type="button">✕ 閉じる</button>
+      </div>
+      <div id="detail-list" class="detail-list"></div>
+    </div>
+  </div>
+
+  <!-- オンライン退出確認モーダル -->
+  <div id="modal-leave-confirm" class="modal-backdrop hidden">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-title" style="color:#fb7185; margin-bottom:8px;">🚪 対戦から退出しますか？</div>
+      <div class="modal-sub" style="margin-bottom:16px; color:#cbd5e1;">退出すると相手の不戦勝となり、タイトル画面へ戻ります。</div>
+      <div style="display:flex; gap:8px;">
+        <button id="btn-leave-cancel" class="btn" type="button" style="flex:1; padding:11px; font-size:13px;">キャンセル</button>
+        <button id="btn-leave-ok" class="btn" type="button" style="flex:1; padding:11px; font-size:13px; background:#e11d48; border-color:#fb7185; color:#fff;">退出する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 相手退出・切断（不戦勝）モーダル -->
+  <div id="modal-opponent-left" class="modal-backdrop hidden">
+    <div class="modal-card" style="text-align:center; border-color:rgba(52,211,153,0.75);">
+      <div class="modal-pill" style="background:rgba(16,185,129,0.2); color:#6ee7b7;">ONLINE MATCH ENDED</div>
+      <div class="modal-title" style="color:#6ee7b7; font-size:20px; margin-bottom:6px;">相手が退出・切断しました（不戦勝）</div>
+      <div id="opp-left-reason" class="modal-sub" style="margin-bottom:16px; color:#cbd5e1;">対戦相手との接続が切断されたか、相手が退出しました。</div>
+      <button id="btn-opp-left-title" class="btn btn-mode-local" type="button">タイトルへ戻る</button>
+    </div>
+  </div>
+
+  <!-- 試合終了リザルトモーダル -->
+  <div id="modal-gameover" class="modal-backdrop hidden">
+    <div class="modal-card" style="text-align:center; max-width:390px;">
+      <div style="display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:4px;">
+        <span style="font-size:11px; font-weight:900; color:#fcd34d; letter-spacing:0.08em;">5 ROUNDS FINISHED</span>
+        <span id="go-mode-badge" style="font-size:10px; font-weight:800; padding:2px 6px; border-radius:99px; background:#1e293b; border:1px solid #475569; color:#cbd5e1;">共通化: OFF</span>
+      </div>
+      <div id="go-winner" class="modal-title" style="font-size:24px; color:#22d3ee;">PLAYER 1 WIN!</div>
+      <div id="go-sub" class="modal-sub">合計ALL CLEAR: 0回 ／ 到達HP: 10</div>
+
+      <div class="result-grid">
+        <div class="result-box" style="border-color:rgba(34,211,238,0.45);">
+          <div style="font-size:11px; font-weight:900; color:#22d3ee;">PLAYER 1</div>
+          <div id="go-score-p1" class="result-score">0</div>
+          <div id="go-meta-p1" class="result-meta">パワー Lv.1<br/>最大COMBO: 0 / 一掃: 0回</div>
+          <div id="go-skills-p1" class="result-skills"></div>
+        </div>
+        <div class="result-box" style="border-color:rgba(251,113,133,0.45);">
+          <div style="font-size:11px; font-weight:900; color:#fb7185;">PLAYER 2</div>
+          <div id="go-score-p2" class="result-score">0</div>
+          <div id="go-meta-p2" class="result-meta">パワー Lv.1<br/>最大COMBO: 0 / 一掃: 0回</div>
+          <div id="go-skills-p2" class="result-skills"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button id="btn-go-title" class="btn" type="button" style="flex:1; padding:12px; font-size:13px;">タイトルへ</button>
+        <button id="btn-retry" class="btn btn-retry" type="button" style="flex:1.4;">もう一度遊ぶ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    // 安全なイベントバインドヘルパー
+    const on = (id, ev, fn, opts) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(ev, fn, opts);
+    };
+    const byId = (id) => document.getElementById(id);
+
+    // ==========================================
+    // オリジナルSVGアイコン（全12スキル＋4ビルド）
+    // ==========================================
+    function getBuildSvg(id, sizeClass) {
+      const cls = 'skill-svg ' + (sizeClass || 'skill-svg-md');
+      switch (id) {
+        case 'power':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" fill="rgba(249,115,22,0.28)" stroke="#fb923c" stroke-width="2.2"/><path d="M12 2V6M12 18V22M2 12H6M18 12H22" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+        case 'trick':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#c084fc" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#00f5ff"/><path d="M12 2V5M12 19V22M2 12H5M19 12H22" stroke="#e9d5ff" stroke-width="2" stroke-linecap="round"/></svg>`;
+        case 'rush':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="#facc15" stroke="#fef08a" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+        case 'disrupt':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><path d="M5 9C3.5 5.5 6 3 8 5L10 8H14L16 5C18 3 20.5 5.5 19 9" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="14" r="6" fill="rgba(244,63,94,0.28)" stroke="#fb7185" stroke-width="2"/></svg>`;
+        default:
+          return '';
+      }
+    }
+
+    function getSkillSvg(id, sizeClass) {
+      const cls = 'skill-svg ' + (sizeClass || 'skill-svg-md');
+      switch (id) {
+        case 'base_dmg':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><path d="M19 3L10 12M19 3L15 3M19 3L19 7" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 10L6 18L4 20L6 18L10 14" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round"/><path d="M7 13L11 17" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+        case 'ammo_up':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7" r="3.2" fill="#38bdf8"/><circle cx="7" cy="16" r="3.2" fill="#0ea5e9"/><circle cx="17" cy="16" r="3.2" fill="#7dd3fc"/></svg>`;
+        case 'score_eff':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="13" r="6.5" stroke="#38bdf8" stroke-width="2.2" fill="rgba(56,189,248,0.18)"/><path d="M11 9.5V16.5M9 11.5H13" stroke="#e0f2fe" stroke-width="1.8" stroke-linecap="round"/><path d="M16 4L20 4L20 8M20 4L15 9" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        case 'wall_boost':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><path d="M4 4V20" stroke="#c084fc" stroke-width="2.6" stroke-linecap="round"/><path d="M19 6L7 12L19 18" stroke="#e9d5ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="12" r="2.2" fill="#a855f7"/></svg>`;
+        case 'pierce':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="8" height="8" rx="1.5" stroke="#a855f7" stroke-width="1.8" fill="rgba(168,85,247,0.2)"/><path d="M3 21L21 3M21 3H15M21 3V9" stroke="#00f5ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        case 'accel_bounce':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><path d="M5 17L11 11L5 5" stroke="#a855f7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 17L18 11L12 5" stroke="#e9d5ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        case 'pre_destroy':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><path d="M13 2L5 13H12L10 22L19 10H12L13 2Z" fill="#fbbf24" stroke="#fef3c7" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+        case 'execute':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><path d="M4 4L20 20M20 4L4 20" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="#ef4444"/></svg>`;
+        case 'clear_sp':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+        case 'all_mine':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><path d="M6 10C4 6 6 3 8 5L10 8H14L16 5C18 3 20 6 18 10" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="14" r="6" fill="rgba(217,70,239,0.28)" stroke="#e879f9" stroke-width="2"/><circle cx="10" cy="13" r="1.2" fill="#fda4af"/><circle cx="14" cy="13" r="1.2" fill="#fda4af"/></svg>`;
+        case 'adversity':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><path d="M12 2C12 2 18 7.5 18 13.5C18 17.5 15.3 20.5 12 20.5C8.7 20.5 6 17.5 6 13.5C6 10.5 8 7.8 9 6.8C9 9 10.5 10 10.5 10C10.5 10 10 6 12 2Z" fill="#f43f5e" stroke="#fecdd3" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+        case 'combo_master':
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none"><path d="M3 17L5 7L10 12L12 5L14 12L19 7L21 17H3Z" fill="#facc15" stroke="#fef08a" stroke-width="1.4" stroke-linejoin="round"/><rect x="4" y="18.5" width="16" height="2.2" rx="1" fill="#f43f5e"/></svg>`;
+        default:
+          return `<svg class="${cls}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="#94a3b8"/></svg>`;
+      }
+    }
+
+    // ==========================================
+    // 決定論的シード乱数（Mulberry32）
+    // ==========================================
+    let rngState = 123456789;
+    function setSeed(seed) {
+      rngState = (seed >>> 0) || 1;
+    }
+    function gameRng() {
+      let t = (rngState += 0x6D2B79F5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+
+    // ==========================================
+    // 定数・盤面・物理パラメータ
+    // ==========================================
+    const COLS = 7;
+    const ROWS = 8;
+    const CELL = 58;
+    const TOP_OFFSET = 12;
+    const LOGICAL_W = COLS * CELL; // 406
+    const LOGICAL_H = 534;
+    const LAUNCH_Y = 504;
+
+    const SPAWN_ROWS = 4;
+    const VISUAL_PAD = 2;
+    const CORNER_R = 4.5;
+    const BASE_BALL_R = 7.5;
+
+    const BALL_SPEED = 11.4;
+    const MAX_BALL_SPEED = 17.5;
+    const GRAVITY = 0.082;
+    const SUBSTEPS = 4;
+    const FIXED_DT = 1 / 60;
+    const FIRE_INTERVAL_TICKS = 4;
+
+    const AIM_TIME_LIMIT_SEC = 20.0;
+    const OPP_AIM_GRACE_SEC = 3.5;
+    const SHOT_TIME_LIMIT_SEC = 13.0;
+    const SKILL_TIME_INITIAL = 5.0;
+    const SKILL_TIME_REROLL = 4.0;
+    const OPP_SKILL_GRACE_SEC = 4.0;
+
+    const HB_SEND_INTERVAL_MS = 2500;
+    const HB_CHECK_INTERVAL_MS = 1000;
+    const HB_TIMEOUT_MS = 9000;
+
+    const MAX_ROUNDS = 5;
+    const BASE_SHOTS_PER_TURN = 2;
+    const INITIAL_BASE_ATK = 3;
+    const INITIAL_BLOCK_HP = 10;
+    const HP_SCALE_FACTOR = 1.36;
+    const DENY_BONUS_SCORE = 50;
+    const MAX_REROLLS = 3;
+    const MIN_TILT = -80.0;
+    const MAX_TILT = 80.0;
+
+    const MAX_PARTICLES = 120;
+    const MAX_FLOATING_TEXTS = 40;
+    const TRAIL_LEN = 5;
+
+    const PENTATONIC_HZ = [
+      261.63, 293.66, 329.63, 392.00, 440.00,
+      523.25, 587.33, 659.25, 783.99, 880.00,
+      1046.50, 1174.66, 1318.51, 1567.98
+    ];
+
+    const PLAYER_THEME = [
+      { name: 'PLAYER 1', short: 'P1', color: '#00e5ff' },
+      { name: 'PLAYER 2', short: 'P2', color: '#ff4d6d' }
+    ];
+
+    const BUILD_DEFS = {
+      power: {
+        id: 'power',
+        name: 'パワー型',
+        short: '💥パワー',
+        startBalls: 1,
+        ballRadiusMult: 1.3,
+        baseDmgMult: 1.5,
+        overdriveDmgMult: 2.0,
+        fireInterval: 4,
+        levels: [
+          '基礎火力1.5倍・弾サイズ1.3倍・初期1発 ／ 一掃で必殺弾（火力2倍＋1発目ワンパン＆200%スコア）',
+          '【爆発属性】ブロック破壊時、周囲1マス（8近傍）に基礎火力×1.0の爆発ダメージ',
+          '爆発ダメージが 基礎火力×1.5 に強化',
+          '爆発範囲が 周囲2マス（5×5） に拡大',
+          '爆発ダメージが 基礎火力×2.0 に強化'
+        ]
+      },
+      trick: {
+        id: 'trick',
+        name: 'トリック型',
+        short: '🎯トリック',
+        startBalls: 2,
+        ballRadiusMult: 1.0,
+        baseDmgMult: 1.0,
+        overdriveDmgMult: 1.0,
+        fireInterval: 4,
+        levels: [
+          '初期2発・壁反射のたび火力+25%（最大3回） ／ 一掃で必殺弾（全弾貫通+2・レーザー軌道強化）',
+          'すべての弾に常時「貫通+1」（貫通スキルと加算）',
+          '壁反射1回ごとの火力ボーナスを +35%（最大3回）に強化',
+          '天井（上壁）反射時に弾速1.25倍＆ダメージ1.3倍',
+          '必殺弾が最初の壁反射で2発へミラー分裂（±10°）'
+        ]
+      },
+      rush: {
+        id: 'rush',
+        name: 'ラッシュ型',
+        short: '🔥ラッシュ',
+        startBalls: 4,
+        ballRadiusMult: 0.92,
+        baseDmgMult: 0.75,
+        overdriveDmgMult: 0.75,
+        fireInterval: 2,
+        levels: [
+          '初期4発・高速連射・火力0.75倍・累計10コンボ毎スコア+8%(上限+80%) ／ 一掃でフルオート（弾数1.6倍・超高速・+15コンボ開始）',
+          '1ショット内で15コンボごとに残り弾の火力+1',
+          '各ショットの末尾弾が初回ヒット時に小弾2発へ分裂',
+          'コンボ火力上昇が10コンボごとに加速',
+          '1ショット40コンボ達成でSP+0.5獲得＆末尾分裂弾の威力強化'
+        ]
+      },
+      disrupt: {
+        id: 'disrupt',
+        name: '妨害型',
+        short: '😈妨害',
+        startBalls: 2,
+        ballRadiusMult: 1.0,
+        baseDmgMult: 1.0,
+        overdriveDmgMult: 1.0,
+        fireInterval: 4,
+        levels: [
+          '初期2発・相手SPへ1.5倍＆破壊でSP+0.5奪取 ／ 一掃でペイント侵食弾（ノーマルを自色SP化）',
+          'ノーマル破壊時、30%の確率で隣接ノーマル1個を自色SP化',
+          '自色SPブロック破壊時、上下左右4近傍に基礎火力50%の衝撃波',
+          '相手SP破壊時の奪取SPを+0.75に強化＆相手スコア3%ドレイン',
+          'ターン終了時に盤面ノーマル1個を自動自色化＆必殺弾の全弾侵食強化'
+        ]
+      }
+    };
+
+    const CAT_META = {
+      base:    { label: '基礎',     cls: 'cat-base' },
+      orbit:   { label: '軌道',     cls: 'cat-orbit' },
+      gimmick: { label: 'ギミック', cls: 'cat-gimmick' },
+      tactics: { label: '駆け引き', cls: 'cat-tactics' }
+    };
+
+    const SKILL_DEFS = [
+      {
+        id: 'base_dmg', cat: 'base', name: '基礎火力アップ', maxLv: 3,
+        desc: (lv) => `基礎火力を +${lv} 加算（3 → ${3 + lv}）`,
+        levels: ['基礎火力 +1（計4）', '基礎火力 +2（計5）', '基礎火力 +3（計6）']
+      },
+      {
+        id: 'ammo_up', cat: 'base', name: '弾数増加', maxLv: 3,
+        desc: (lv) => `発射弾数を +1 増やす（累計 +${lv}発）`,
+        levels: ['発射弾数 +1発', '発射弾数 +2発（累計）', '発射弾数 +3発（累計）']
+      },
+      {
+        id: 'score_eff', cat: 'base', name: 'スコア効率UP', maxLv: 3,
+        desc: (lv) => `与ダメージ由来スコア +${lv * 15}%`,
+        levels: ['与ダメージ由来スコア +15%', '与ダメージ由来スコア +30%', '与ダメージ由来スコア +45%']
+      },
+      {
+        id: 'wall_boost', cat: 'orbit', name: '壁反射ブースト', maxLv: 3,
+        desc: (lv) => `壁に1回以上触れた弾の火力 +${lv * 2}`,
+        levels: ['壁反射後の弾の火力 +2', '壁反射後の弾の火力 +4', '壁反射後の弾の火力 +6']
+      },
+      {
+        id: 'pierce', cat: 'orbit', name: '貫通ショット', maxLv: 3,
+        desc: (lv) => `1発につき最大 ${lv} 個の全ブロックを貫通`,
+        levels: ['1発につき全ブロックを1個貫通', '1発につき全ブロックを2個貫通', '1発につき全ブロックを3個貫通']
+      },
+      {
+        id: 'accel_bounce', cat: 'orbit', name: '加速バウンド', maxLv: 3,
+        desc: (lv) => `反射ごとに弾速UP＆火力+${(lv * 0.5).toFixed(1)}（上限+${lv * 3}）`,
+        levels: ['反射毎に弾速UP＆火力 +0.5（上限 +3）', '反射毎に弾速UP＆火力 +1.0（上限 +6）', '反射毎に弾速UP＆火力 +1.5（上限 +9）']
+      },
+      {
+        id: 'pre_destroy', cat: 'gimmick', name: '先制破壊', maxLv: 3,
+        desc: (lv) => lv === 1 ? '発射時に上角1個を即時破壊（得点半分）' : lv === 2 ? '発射時に上両角2個を即時破壊（得点半分）' : '両角＋中立1個の計3個を即時破壊（得点半分）',
+        levels: ['発射時に上部角1個をレーザー即時破壊（得点半分）', '発射時に上部両角2個をレーザー即時破壊（得点半分）', '発射時に両角＋中立1個の計3個を即時破壊（得点半分）']
+      },
+      {
+        id: 'execute', cat: 'gimmick', name: 'トドメ特攻', maxLv: 3,
+        desc: (lv) => `残りHP ${5 + lv * 10}% 以下のブロックに当たると即破壊`,
+        levels: ['残りHP 15% 以下のブロックに当たると即破壊', '残りHP 25% 以下のブロックに当たると即破壊', '残りHP 35% 以下のブロックに当たると即破壊']
+      },
+      {
+        id: 'clear_sp', cat: 'gimmick', name: '一掃SPチャージ', maxLv: 3,
+        desc: (lv) => `ALL CLEAR時に追加で SP +${lv}`,
+        levels: ['ALL CLEAR時に追加で SP +1', 'ALL CLEAR時に追加で SP +2', 'ALL CLEAR時に追加で SP +3']
+      },
+      {
+        id: 'adversity', cat: 'tactics', name: '逆境', maxLv: 1,
+        desc: () => '発射時点でスコア劣勢の場合、全弾の火力が1.4倍',
+        levels: ['発射時点でスコアが相手より低い場合、全弾の火力が1.4倍']
+      },
+      {
+        id: 'combo_master', cat: 'tactics', name: 'コンボマスター', maxLv: 1,
+        exclusiveNote: '※「全て俺のもの」と相互排他・プレイヤー間ユニーク排他（早い者勝ち）',
+        desc: () => '累計10毎スコア+3%(上限60%)・25毎火力+1(上限+4)・80毎+1発（※相手と重複不可・全て俺のものと排他）',
+        levels: ['累計10コンボ毎スコア+3%(上限+60%) ／ 25毎基礎火力+1(上限+4) ／ 80毎発射回数+1']
+      },
+      {
+        id: 'all_mine', cat: 'tactics', name: '全て俺のもの', maxLv: 1,
+        exclusiveNote: '※「コンボマスター」と相互排他・プレイヤー間ユニーク排他（早い者勝ち）',
+        desc: () => '中立ヒットで相手SP化。相手SP破壊でSP+0.5、1ショット4個破壊で+1発（※相手と重複不可・コンボマスターと排他）',
+        levels: ['ノーマル被弾で相手SP化 ／ 相手SP破壊でSP+0.5 ／ 1ショットで相手SP4個破壊で発射回数+1']
+      }
+    ];
+
+    // ==========================================
+    // オンライン対戦（Firebase動的分離）
+    // ==========================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'bazooka-royale-duel';
+    let fb = null;
+    let currentUser = null;
+    let firebaseReady = false;
+
+    let isOnline = false;
+    let myPlayerIdx = 0;
+    let currentRoomCode = null;
+    let roomUnsubscribe = null;
+    let remoteActionsCache = [];
+    let processedSeq = 0;
+    let incomingActionQueue = [];
+    let isSendingAction = false;
+    let onlineMatchStarted = false;
+
+    let myHbSeq = 0;
+    let lastOppHbValue = -1;
+    let lastOpponentHbLocal = 0;
+    let hbSendTimerId = null;
+    let hbCheckTimerId = null;
+    let opponentLeftHandled = false;
+
+    let els = {};
+
+    function setLobbyStatus(msg, isErr, isOk) {
+      if (!els.lobbyStatus) return;
+      els.lobbyStatus.textContent = msg;
+      els.lobbyStatus.className = 'status-msg' + (isErr ? ' err' : isOk ? ' ok' : '');
+    }
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          setLobbyStatus('ローカル環境です（1台で対戦が遊べます）', false);
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+        const app = appMod.initializeApp(firebaseConfig);
+        const db = fsMod.getFirestore(app);
+        const auth = authMod.getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await authMod.signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await authMod.signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        fb = {
+          db, auth,
+          doc: fsMod.doc,
+          getDoc: fsMod.getDoc,
+          setDoc: fsMod.setDoc,
+          updateDoc: fsMod.updateDoc,
+          onSnapshot: fsMod.onSnapshot
+        };
+        firebaseReady = true;
+        setLobbyStatus('オンライン対戦の準備が完了しました', false, true);
+      } catch (err) {
+        console.warn('Firebase skipped:', err);
+        setLobbyStatus('オンライン接続不可（ローカル対戦は問題なく遊べます）', true);
+      }
+    }
+
+    function isMyControlTurn(pIdx) {
+      return !isOnline || pIdx === myPlayerIdx;
+    }
+
+    function stopHeartbeat() {
+      if (hbSendTimerId) { clearInterval(hbSendTimerId); hbSendTimerId = null; }
+      if (hbCheckTimerId) { clearInterval(hbCheckTimerId); hbCheckTimerId = null; }
+    }
+
+    function startHeartbeat() {
+      stopHeartbeat();
+      myHbSeq = 1;
+      lastOppHbValue = -1;
+      lastOpponentHbLocal = Date.now();
+
+      hbSendTimerId = setInterval(() => {
+        if (!isOnline || !fb || !currentUser || !currentRoomCode || !onlineMatchStarted || opponentLeftHandled) return;
+        myHbSeq++;
+        const field = myPlayerIdx === 0 ? 'hb0' : 'hb1';
+        const roomRef = fb.doc(fb.db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomCode);
+        fb.updateDoc(roomRef, { [field]: myHbSeq }).catch(() => {});
+      }, HB_SEND_INTERVAL_MS);
+
+      hbCheckTimerId = setInterval(() => {
+        if (!isOnline || !onlineMatchStarted || opponentLeftHandled) return;
+        if (gameState === 'GAMEOVER' || gameState === 'TITLE') return;
+        if (Date.now() - lastOpponentHbLocal >= HB_TIMEOUT_MS) {
+          handleOpponentLeft('対戦相手との通信が9秒以上途絶えたため、切断と判定しました。');
+        }
+      }, HB_CHECK_INTERVAL_MS);
+    }
+
+    function notifyLeaveRoomSync() {
+      if (!isOnline || !fb || !currentUser || !currentRoomCode || !onlineMatchStarted) return;
+      const roomRef = fb.doc(fb.db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomCode);
+      fb.updateDoc(roomRef, {
+        leftBy: myPlayerIdx,
+        status: 'abandoned',
+        updatedAt: Date.now()
+      }).catch(() => {});
+    }
+
+    function handleOpponentLeft(reasonText) {
+      if (opponentLeftHandled || gameState === 'GAMEOVER' || gameState === 'TITLE') return;
+      opponentLeftHandled = true;
+      stopHeartbeat();
+      els.modalSkill.classList.add('hidden');
+      els.modalDetail.classList.add('hidden');
+      els.modalLeaveConfirm.classList.add('hidden');
+      els.oppSkillOverlay.classList.add('hidden');
+      els.oppLeftReason.textContent = reasonText || '相手が対戦から退出しました。';
+      els.modalOpponentLeft.classList.remove('hidden');
+      gameState = 'GAMEOVER';
+    }
+
+    function cleanupOnlineRoom() {
+      stopHeartbeat();
+      if (roomUnsubscribe) {
+        try { roomUnsubscribe(); } catch (_) {}
+        roomUnsubscribe = null;
+      }
+      isOnline = false;
+      currentRoomCode = null;
+      remoteActionsCache = [];
+      processedSeq = 0;
+      incomingActionQueue = [];
+      isSendingAction = false;
+      onlineMatchStarted = false;
+      opponentLeftHandled = false;
+      myHbSeq = 0;
+      lastOppHbValue = -1;
+    }
+
+    async function createOnlineRoom() {
+      if (!firebaseReady || !currentUser || !fb) {
+        setLobbyStatus('オンライン接続が準備できていません', true);
+        return;
+      }
+      setLobbyStatus('ルームを作成中...', false);
+      try {
+        let code = '';
+        let roomRef = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          code = String(Math.floor(1000 + Math.random() * 9000));
+          roomRef = fb.doc(fb.db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+          const snap = await fb.getDoc(roomRef);
+          if (!snap.exists() || snap.data().status === 'finished' || snap.data().status === 'abandoned') break;
+          code = '';
+        }
+        if (!code) {
+          setLobbyStatus('ルーム作成に失敗しました。もう一度お試しください', true);
+          return;
+        }
+        const now = Date.now();
+        const seed = Math.floor(100000 + Math.random() * 899999999);
+        await fb.setDoc(roomRef, {
+          roomCode: code,
+          seed,
+          shareMode,
+          p0Build: selectedBuilds[0],
+          p1Build: 'power',
+          status: 'waiting',
+          hostUid: currentUser.uid,
+          guestUid: null,
+          hb0: 1,
+          hb1: 0,
+          leftBy: null,
+          actions: [],
+          createdAt: now,
+          updatedAt: now
+        });
+
+        isOnline = true;
+        myPlayerIdx = 0;
+        currentRoomCode = code;
+        remoteActionsCache = [];
+        processedSeq = 0;
+        incomingActionQueue = [];
+        onlineMatchStarted = false;
+        opponentLeftHandled = false;
+
+        els.displayRoomCode.textContent = code;
+        els.waitingStatus.textContent = '対戦相手（P2）の参加を待機中...';
+        els.lobbyOnline.classList.add('hidden');
+        els.lobbyWaiting.classList.remove('hidden');
+
+        subscribeRoom(code);
+      } catch (err) {
+        console.error('Create room error:', err);
+        setLobbyStatus('ルーム作成エラーが発生しました', true);
+      }
+    }
+
+    async function joinOnlineRoom() {
+      if (!firebaseReady || !currentUser || !fb) {
+        setLobbyStatus('オンライン接続が準備できていません', true);
+        return;
+      }
+      const code = els.inputRoomCode.value.trim();
+      if (!/^\d{4}$/.test(code)) {
+        setLobbyStatus('4桁の数字を入力してください', true);
+        return;
+      }
+      setLobbyStatus('ルームを検索中...', false);
+      try {
+        const roomRef = fb.doc(fb.db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        const snap = await fb.getDoc(roomRef);
+        if (!snap.exists()) {
+          setLobbyStatus('ルームが見つかりません', true);
+          return;
+        }
+        const data = snap.data();
+        if (data.status !== 'waiting') {
+          setLobbyStatus('このルームはすでに満員または終了しています', true);
+          return;
+        }
+        await fb.updateDoc(roomRef, {
+          guestUid: currentUser.uid,
+          p1Build: selectedBuilds[0],
+          hb1: 1,
+          status: 'playing',
+          updatedAt: Date.now()
+        });
+
+        isOnline = true;
+        myPlayerIdx = 1;
+        currentRoomCode = code;
+        shareMode = Boolean(data.shareMode);
+        remoteActionsCache = Array.isArray(data.actions) ? data.actions : [];
+        processedSeq = 0;
+        incomingActionQueue = [];
+        onlineMatchStarted = false;
+        opponentLeftHandled = false;
+
+        subscribeRoom(code);
+      } catch (err) {
+        console.error('Join room error:', err);
+        setLobbyStatus('参加エラーが発生しました', true);
+      }
+    }
+
+    function subscribeRoom(code) {
+      if (!fb || !currentUser) return;
+      if (roomUnsubscribe) { try { roomUnsubscribe(); } catch (_) {} }
+      const roomRef = fb.doc(fb.db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+      roomUnsubscribe = fb.onSnapshot(
+        roomRef,
+        (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+
+          const oppHb = myPlayerIdx === 0 ? data.hb1 : data.hb0;
+          if (typeof oppHb === 'number' && oppHb > 0 && oppHb !== lastOppHbValue) {
+            lastOppHbValue = oppHb;
+            lastOpponentHbLocal = Date.now();
+          }
+
+          if (onlineMatchStarted && data.leftBy !== null && data.leftBy !== undefined && data.leftBy !== myPlayerIdx) {
+            handleOpponentLeft('対戦相手がルームから退出しました。');
+            return;
+          }
+
+          if (Array.isArray(data.actions)) {
+            remoteActionsCache = data.actions;
+            for (let i = 0; i < data.actions.length; i++) {
+              const act = data.actions[i];
+              if (act && typeof act.seq === 'number' && act.seq > processedSeq) {
+                if (!incomingActionQueue.some((q) => q.seq === act.seq)) {
+                  incomingActionQueue.push(act);
+                }
+              }
+            }
+            incomingActionQueue.sort((a, b) => a.seq - b.seq);
+          }
+
+          if (data.status === 'playing' && !onlineMatchStarted) {
+            onlineMatchStarted = true;
+            shareMode = Boolean(data.shareMode);
+            const b0 = BUILD_DEFS[data.p0Build] ? data.p0Build : 'power';
+            const b1 = BUILD_DEFS[data.p1Build] ? data.p1Build : 'power';
+            els.screenTitle.classList.add('hidden');
+            startHeartbeat();
+            startMatch(data.seed, [b0, b1]);
+          }
+        },
+        (err) => { console.error('Room snapshot error:', err); }
+      );
+    }
+
+    async function pushOnlineAction(actionObj) {
+      if (!isOnline || !fb || !currentUser || !currentRoomCode || isSendingAction) return;
+      isSendingAction = true;
+      try {
+        const nextSeq = processedSeq + 1;
+        const fullAction = { ...actionObj, seq: nextSeq };
+        const roomRef = fb.doc(fb.db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomCode);
+        const updatedActions = [...remoteActionsCache.filter((a) => a.seq < nextSeq), fullAction];
+        await fb.updateDoc(roomRef, { actions: updatedActions, updatedAt: Date.now() });
+      } catch (err) {
+        console.error('Push action error:', err);
+      } finally {
+        isSendingAction = false;
+      }
+    }
+
+    function processIncomingActionQueue() {
+      if (!isOnline || incomingActionQueue.length === 0) return;
+      const next = incomingActionQueue[0];
+      if (!next || next.seq <= processedSeq) {
+        incomingActionQueue.shift();
+        return;
+      }
+      if (next.type === 'FIRE' && gameState === 'AIM' && next.player === currentPlayer) {
+        incomingActionQueue.shift();
+        processedSeq = next.seq;
+        setAimTilt(Number(next.angle) || 0);
+        executeFireShot();
+      } else if (next.type === 'REROLL' && gameState === 'SKILL' && next.player === skillPendingPlayer) {
+        incomingActionQueue.shift();
+        processedSeq = next.seq;
+        executeSkillReroll();
+      } else if (next.type === 'SELECT_SKILL' && gameState === 'SKILL' && next.player === skillPendingPlayer) {
+        incomingActionQueue.shift();
+        processedSeq = next.seq;
+        const def = SKILL_DEFS.find((d) => d.id === next.skillId);
+        if (def) executeSelectSkill(def);
+      }
+    }
+
+    // ==========================================
+    // サウンドエンジン（Web Audio API）
+    // ==========================================
+    let audioCtx = null;
+    let isMuted = false;
+
+    function ensureAudio() {
+      if (isMuted) return null;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function playTone(freq, type, duration, vol, slideTo) {
+      try {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      } catch (_) {}
+    }
+
+    function playHitSE(comboIdx) {
+      const idx = Math.min(PENTATONIC_HZ.length - 1, Math.max(0, comboIdx));
+      playTone(PENTATONIC_HZ[idx], 'triangle', 0.08, 0.08);
+    }
+    function playBreakSE() { playTone(220, 'square', 0.11, 0.08, 90); }
+    function playExplosionSE() { playTone(150, 'sawtooth', 0.18, 0.11, 45); }
+    function playOnePunchSE() {
+      playTone(130, 'sawtooth', 0.24, 0.14, 38);
+      playTone(520, 'square', 0.12, 0.09, 120);
+    }
+    function playItemSE() { playTone(587.33, 'sine', 0.14, 0.09, 880); }
+    function playLaserSE() { playTone(920, 'sawtooth', 0.16, 0.07, 240); }
+    function playTickSE(urgent) { playTone(urgent ? 880 : 660, 'sine', 0.06, 0.07); }
+    function playClearSE() {
+      playTone(523.25, 'triangle', 0.15, 0.1);
+      setTimeout(() => playTone(659.25, 'triangle', 0.15, 0.1), 70);
+      setTimeout(() => playTone(783.99, 'triangle', 0.22, 0.1), 140);
+    }
+
+    // ==========================================
+    // ゲーム状態管理
+    // ==========================================
+    let selectedBuilds = ['power', 'power'];
+    let buildPickerTab = 0;
+    let shareMode = false;
+    let gameState = 'TITLE'; // 'TITLE', 'AIM', 'FIRING', 'SKILL', 'GAMEOVER'
+    let round = 1;
+    let currentPlayer = 0;
+    let shotsLeft = BASE_SHOTS_PER_TURN;
+    let shotFinished = false;
+    let totalAllClears = 0;
+    let currentBlockHp = INITIAL_BLOCK_HP;
+    let blockIdSeq = 1;
+
+    let launcherX = LOGICAL_W / 2;
+    let aimTilt = 0.0;
+    let recoilOffset = 0;
+    let shakeFrames = 0;
+    let shakePower = 0;
+    let hitstopFrames = 0;
+    let screenFlashAlpha = 0;
+    let screenFlashColor = '#ffffff';
+
+    let speedLevel = 1;
+    let aimTimer = AIM_TIME_LIMIT_SEC;
+    let oppAimGraceTimer = 0;
+    let lastAimBeepSec = 6;
+    let shotElapsed = 0;
+    let lastShotBeepSec = 4;
+
+    let allClearTriggered = false;
+    let bannerTimer = 0;
+    let detailModalOpen = false;
+    let hintDismissed = false;
+
+    let players = [];
+    let sharedBuild = null;
+
+    let blocks = [];
+    let items = [];
+    let balls = [];
+    let particles = [];
+    let floatingTexts = [];
+    let lasers = [];
+    let effects = [];
+
+    let fireQueueCount = 0;
+    let fireQueueTotal = 0;
+    let fireQueueTimer = 0;
+    let fireBallSpawnedIdx = 0;
+    let fireAngleRad = -Math.PI / 2;
+    let shotAdversityActive = false;
+    let shotOverdriveActive = false;
+    let shotHitCombo = 0;
+    let shotRushSpAwarded = false;
+    let shotEnemySpBroken = 0;
+    let shotAllMineBonusGiven = false;
+
+    let comboPopup = null;
+    let trajectoryCache = null;
+    let trajectoryDirty = true;
+
+    let skillPendingPlayer = 0;
+    let skillPendingCallback = null;
+    let skillRerollsLeft = MAX_REROLLS;
+    let skillTimer = SKILL_TIME_INITIAL;
+    let skillTimerMax = SKILL_TIME_INITIAL;
+    let oppSkillGraceTimer = 0;
+    let skillAutoSent = false;
+    let currentSkillChoices = [];
+
+    function createEmptySkills() {
+      const obj = {};
+      for (let i = 0; i < SKILL_DEFS.length; i++) obj[SKILL_DEFS[i].id] = 0;
+      return obj;
+    }
+
+    function createBuild(buildId) {
+      const def = BUILD_DEFS[buildId] || BUILD_DEFS.power;
+      return {
+        ballCount: def.startBalls,
+        sp: 0,
+        upgradeCount: 0,
+        totalCombo: 0,
+        comboBonusGiven: 0,
+        skills: createEmptySkills()
+      };
+    }
+
+    function createPlayer(buildId) {
+      return {
+        buildId: buildId || 'power',
+        buildLv: 1,
+        overdriveReady: false,
+        score: 0,
+        maxShotCombo: 0,
+        allClears: 0,
+        build: createBuild(buildId || 'power')
+      };
+    }
+
+    function getBuild(pIdx) {
+      return shareMode ? sharedBuild : players[pIdx].build;
+    }
+
+    function getPlayerBuildDef(pIdx) {
+      return BUILD_DEFS[players[pIdx].buildId] || BUILD_DEFS.power;
+    }
+
+    function getBallRadiusForPlayer(pIdx) {
+      const def = getPlayerBuildDef(pIdx);
+      return BASE_BALL_R * (def.ballRadiusMult || 1.0);
+    }
+
+    function getRequiredSp(upgradeCount) {
+      let n = 1;
+      while ((n * (n + 1)) / 2 <= upgradeCount) n++;
+      return n;
+    }
+
+    function formatSp(val) {
+      const r = Math.round(val * 100) / 100;
+      return Number.isInteger(r) ? String(r) : String(r);
+    }
+
+    function getRawBaseAtk(pIdx) {
+      const b = getBuild(pIdx);
+      let atk = INITIAL_BASE_ATK + b.skills.base_dmg;
+      if (b.skills.combo_master > 0) {
+        atk += Math.min(4, Math.floor(b.totalCombo / 25));
+      }
+      return atk;
+    }
+
+    function getEffectiveBallBaseAtk(pIdx, overdriveActive) {
+      const raw = getRawBaseAtk(pIdx);
+      const def = getPlayerBuildDef(pIdx);
+      const mult = overdriveActive ? (def.overdriveDmgMult || def.baseDmgMult || 1.0) : (def.baseDmgMult || 1.0);
+      const val = raw * mult;
+      return def.id === 'rush' ? Math.max(2, val) : Math.max(1, val);
+    }
+
+    function getScoreMultiplier(pIdx, currentShotCombo) {
+      const b = getBuild(pIdx);
+      const p = players[pIdx];
+      let mult = 1.0 + b.skills.score_eff * 0.15;
+      if (b.skills.combo_master > 0) {
+        mult += Math.min(0.60, Math.floor(b.totalCombo / 10) * 0.03);
+      }
+      if (p && p.buildId === 'rush') {
+        const effCombo = b.totalCombo + (shotOverdriveActive && pIdx === currentPlayer ? 15 : 0);
+        mult += Math.min(0.80, Math.floor(effCombo / 10) * 0.08);
+      }
+      return mult;
+    }
+
+    function getBasePierceForPlayer(pIdx, overdriveActive) {
+      const b = getBuild(pIdx);
+      const p = players[pIdx];
+      let pierce = b.skills.pierce;
+      if (p.buildId === 'trick') {
+        if (p.buildLv >= 2) pierce += 1;
+        if (overdriveActive) pierce += 2;
+      }
+      return pierce;
+    }
+
+    function isAdversityReady(pIdx) {
+      const b = getBuild(pIdx);
+      if (b.skills.adversity <= 0) return false;
+      return players[pIdx].score < players[1 - pIdx].score;
+    }
+
+    function calcWaveHp(clearCount) {
+      return Math.max(INITIAL_BLOCK_HP, Math.round(INITIAL_BLOCK_HP * Math.pow(HP_SCALE_FACTOR, clearCount)));
+    }
+
+    function clamp(val, min, max) {
+      return val < min ? min : (val > max ? max : val);
+    }
+
+    // ==========================================
+    // 図鑑モーダル
+    // ==========================================
+    function renderCodex(filterCat) {
+      els.codexList.innerHTML = '';
+
+      if (filterCat === 'builds') {
+        const ruleCard = document.createElement('div');
+        ruleCard.className = 'codex-item';
+        ruleCard.style.borderColor = 'rgba(251, 146, 60, 0.6)';
+        ruleCard.innerHTML = `
+          <div class="skill-opt-top" style="margin-bottom:0;">
+            <div class="skill-opt-name" style="color:#fdba74;">🔥 全体一掃＆ビルド昇格ルール</div>
+          </div>
+          <div class="codex-lv-list">
+            <div class="codex-lv-row"><span class="codex-lv-badge">HP成長</span><span>初期HP 10。全体ALL CLEARごとに <b>1.36倍</b>（10 → 14 → 18 → 25 → 34 → 47...）</span></div>
+            <div class="codex-lv-row"><span class="codex-lv-badge">一掃報酬</span><span>残存「+1」自動回収 ＋ 即座に新盤面へ移行 ＋ ビルドLv+1 ＋ 次射「必殺弾」化</span></div>
+            <div class="codex-lv-row"><span class="codex-lv-badge">全体昇格</span><span>合計一掃 <b>5回</b>で両者Lv3 ／ <b>8回</b>でLv4 ／ <b>10回</b>でLv5に自動昇格</span></div>
+          </div>
+        `;
+        els.codexList.appendChild(ruleCard);
+
+        const order = ['power', 'trick', 'rush', 'disrupt'];
+        for (let i = 0; i < order.length; i++) {
+          const bd = BUILD_DEFS[order[i]];
+          const card = document.createElement('div');
+          card.className = 'codex-item';
+          card.style.borderColor = 'rgba(249, 115, 22, 0.55)';
+          let lvHtml = '';
+          for (let lv = 0; lv < bd.levels.length; lv++) {
+            lvHtml += `
+              <div class="codex-lv-row">
+                <span class="codex-lv-badge">Lv.${lv + 1}</span>
+                <span>${bd.levels[lv]}</span>
+              </div>
+            `;
+          }
+          card.innerHTML = `
+            <div class="skill-opt-top" style="margin-bottom:0;">
+              <div class="skill-opt-name">
+                ${getBuildSvg(bd.id, 'skill-svg-md')}
+                <span>${bd.short}（${bd.name}）</span>
+              </div>
+              <span class="skill-lv-tag">Lv1〜5</span>
+            </div>
+            <div class="codex-lv-list">${lvHtml}</div>
+          `;
+          els.codexList.appendChild(card);
+        }
+        return;
+      }
+
+      const list = filterCat === 'all' ? SKILL_DEFS : SKILL_DEFS.filter((d) => d.cat === filterCat);
+      for (let i = 0; i < list.length; i++) {
+        const def = list[i];
+        const cat = CAT_META[def.cat];
+        const card = document.createElement('div');
+        card.className = 'codex-item';
+
+        let lvHtml = '';
+        for (let lv = 0; lv < def.levels.length; lv++) {
+          lvHtml += `
+            <div class="codex-lv-row">
+              <span class="codex-lv-badge">Lv.${lv + 1}</span>
+              <span>${def.levels[lv]}</span>
+            </div>
+          `;
+        }
+        const noteHtml = def.exclusiveNote ? `<div class="codex-note">${def.exclusiveNote}</div>` : '';
+
+        card.innerHTML = `
+          <div class="skill-opt-top" style="margin-bottom:0;">
+            <div class="skill-opt-name">
+              ${getSkillSvg(def.id, 'skill-svg-lg')}
+              <span>${def.name}</span>
+              <span class="cat-tag ${cat.cls}">${cat.label}</span>
+            </div>
+            <span class="skill-lv-tag">最大 Lv.${def.maxLv}</span>
+          </div>
+          <div class="codex-lv-list">${lvHtml}</div>
+          ${noteHtml}
+        `;
+        els.codexList.appendChild(card);
+      }
+    }
+
+    // ==========================================
+    // 試合開始・ウェーブ生成
+    // ==========================================
+    function startMatch(seedValue, matchBuilds) {
+      const seed = typeof seedValue === 'number' ? seedValue : Math.floor(100000 + Math.random() * 899999999);
+      setSeed(seed);
+
+      const b0 = (matchBuilds && matchBuilds[0]) ? matchBuilds[0] : selectedBuilds[0];
+      const b1 = (matchBuilds && matchBuilds[1]) ? matchBuilds[1] : selectedBuilds[1];
+
+      round = 1;
+      currentPlayer = 0;
+      shotsLeft = BASE_SHOTS_PER_TURN;
+      shotFinished = false;
+      totalAllClears = 0;
+      currentBlockHp = calcWaveHp(0);
+      blockIdSeq = 1;
+      launcherX = LOGICAL_W / 2;
+      aimTilt = 0.0;
+      speedLevel = 1;
+      allClearTriggered = false;
+      hitstopFrames = 0;
+      screenFlashAlpha = 0;
+      comboPopup = null;
+      detailModalOpen = false;
+
+      players = [createPlayer(b0), createPlayer(b1)];
+      sharedBuild = createBuild(b0);
+
+      blocks = [];
+      items = [];
+      balls = [];
+      particles = [];
+      floatingTexts = [];
+      lasers = [];
+      effects = [];
+
+      els.modalCodex.classList.add('hidden');
+      els.modalSkill.classList.add('hidden');
+      els.modalDetail.classList.add('hidden');
+      els.modalGameover.classList.add('hidden');
+      els.modalLeaveConfirm.classList.add('hidden');
+      els.modalOpponentLeft.classList.add('hidden');
+      els.oppSkillOverlay.classList.add('hidden');
+
+      if (isOnline) {
+        els.netBadge.textContent = `🌐 ${currentRoomCode}`;
+        els.netBadge.classList.remove('hidden');
+        els.btnLeaveOnline.classList.remove('hidden');
+        els.btnHome.classList.add('hidden');
+        els.btnShareMode.classList.add('hidden');
+        els.btnRestart.classList.add('hidden');
+        els.youP1.classList.toggle('show', myPlayerIdx === 0);
+        els.youP2.classList.toggle('show', myPlayerIdx === 1);
+      } else {
+        els.netBadge.classList.add('hidden');
+        els.btnLeaveOnline.classList.add('hidden');
+        els.btnHome.classList.remove('hidden');
+        els.btnShareMode.classList.remove('hidden');
+        els.btnRestart.classList.remove('hidden');
+        els.youP1.classList.remove('show');
+        els.youP2.classList.remove('show');
+      }
+
+      spawnWave(currentBlockHp);
+      spawnTurnItem();
+      enterAimPhase();
+      showBanner(
+        `${PLAYER_THEME[0].name} TURN!`,
+        `ROUND 1 / ${MAX_ROUNDS} ・ ${BUILD_DEFS[b0].short} Lv.1`,
+        0
+      );
+      resizeCanvas();
+      updateHUD();
+    }
+
+    function spawnWave(hp) {
+      blocks = [];
+      items = [];
+      const cells = [];
+      for (let r = 0; r < SPAWN_ROWS; r++) {
+        for (let c = 0; c < COLS; c++) cells.push({ r, c });
+      }
+      for (let i = cells.length - 1; i > 0; i--) {
+        const j = Math.floor(gameRng() * (i + 1));
+        const tmp = cells[i];
+        cells[i] = cells[j];
+        cells[j] = tmp;
+      }
+
+      const owners = [0, 0, 0, 1, 1, 1, -1, -1, -1, -1];
+      for (let i = 0; i < owners.length; i++) {
+        const cell = cells[i];
+        blocks.push({
+          id: 'b' + (blockIdSeq++),
+          col: cell.c,
+          row: cell.r,
+          x: cell.c * CELL,
+          y: TOP_OFFSET + cell.r * CELL,
+          w: CELL,
+          h: CELL,
+          hp,
+          maxHp: hp,
+          owner: owners[i],
+          flash: 0
+        });
+      }
+      trajectoryDirty = true;
+    }
+
+    function spawnTurnItem() {
+      const isOccupied = (r, c) => {
+        for (let i = 0; i < blocks.length; i++) {
+          if (blocks[i].hp > 0 && blocks[i].row === r && blocks[i].col === c) return true;
+        }
+        for (let i = 0; i < items.length; i++) {
+          if (!items[i].collected && items[i].row === r && items[i].col === c) return true;
+        }
+        return false;
+      };
+
+      const preferred = [];
+      const fallback = [];
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (!isOccupied(r, c)) {
+            if (r <= 5) preferred.push({ r, c });
+            else fallback.push({ r, c });
+          }
+        }
+      }
+      const pool = preferred.length > 0 ? preferred : fallback;
+      if (pool.length === 0) return;
+
+      const picked = pool[Math.floor(gameRng() * pool.length)];
+      items.push({
+        row: picked.r,
+        col: picked.c,
+        x: picked.c * CELL + CELL / 2,
+        y: TOP_OFFSET + picked.r * CELL + CELL / 2,
+        r: 13,
+        collected: false,
+        pulse: 0
+      });
+    }
+
+    function enterAimPhase() {
+      gameState = 'AIM';
+      shotFinished = false;
+      aimTimer = AIM_TIME_LIMIT_SEC;
+      oppAimGraceTimer = 0;
+      lastAimBeepSec = 6;
+      shotElapsed = 0;
+      speedLevel = 1;
+      allClearTriggered = false;
+      balls = [];
+      fireQueueCount = 0;
+      trajectoryDirty = true;
+      els.oppSkillOverlay.classList.add('hidden');
+
+      const canControl = isMyControlTurn(currentPlayer);
+      els.panelAim.classList.toggle('hidden', !canControl);
+      els.panelWaiting.classList.toggle('hidden', canControl);
+      els.panelFiring.classList.add('hidden');
+      if (!canControl) {
+        els.panelWaiting.textContent = `⏳ ${PLAYER_THEME[currentPlayer].name} のターン待機中...`;
+      }
+
+      updateSpeedButton();
+      updateAimUI();
+      updateHUD();
+    }
+
+    // ==========================================
+    // 物理演算：角丸矩形連続法線反射
+    // ==========================================
+    function applyAccelBounce(ball) {
+      ball.bounceCount = (ball.bounceCount || 0) + 1;
+      const b = getBuild(currentPlayer);
+      if (b && b.skills.accel_bounce > 0) {
+        const spd = Math.hypot(ball.vx, ball.vy);
+        if (spd > 0.1 && spd < MAX_BALL_SPEED) {
+          const boost = 1 + 0.04 * b.skills.accel_bounce;
+          const nextSpd = Math.min(MAX_BALL_SPEED, spd * boost);
+          const ratio = nextSpd / spd;
+          ball.vx *= ratio;
+          ball.vy *= ratio;
+        }
+      }
+    }
+
+    function resolveBlockCollisions(ball, blockList, isSim, onHitBlock) {
+      const hitThisStep = [];
+      const br = ball.r || BASE_BALL_R;
+
+      for (let iter = 0; iter < 3; iter++) {
+        let totalNx = 0;
+        let totalNy = 0;
+        let maxPen = 0;
+        const collidedList = [];
+
+        for (let i = 0; i < blockList.length; i++) {
+          const b = blockList[i];
+          if (b.hp <= 0) continue;
+
+          const ix0 = b.x + CORNER_R;
+          const ix1 = b.x + b.w - CORNER_R;
+          const iy0 = b.y + CORNER_R;
+          const iy1 = b.y + b.h - CORNER_R;
+
+          const cx = clamp(ball.x, ix0, ix1);
+          const cy = clamp(ball.y, iy0, iy1);
+          const dx = ball.x - cx;
+          const dy = ball.y - cy;
+          const distSq = dx * dx + dy * dy;
+          const minDist = br + CORNER_R;
+
+          if (distSq < minDist * minDist) {
+            if (ball.insideBlocks && ball.insideBlocks.has(b.id)) continue;
+            const dist = Math.sqrt(distSq);
+            let nx, ny, pen;
+            if (dist > 0.0001) {
+              nx = dx / dist;
+              ny = dy / dist;
+              pen = minDist - dist;
+            } else {
+              const fdx = ball.x - (b.x + b.w * 0.5);
+              const fdy = ball.y - (b.y + b.h * 0.5);
+              if (Math.abs(fdx) > Math.abs(fdy)) { nx = fdx >= 0 ? 1 : -1; ny = 0; }
+              else { nx = 0; ny = fdy >= 0 ? 1 : -1; }
+              pen = minDist;
+            }
+            collidedList.push({ block: b, nx, ny, pen });
+          }
+        }
+
+        if (collidedList.length === 0) break;
+
+        let shouldReflect = false;
+        for (let k = 0; k < collidedList.length; k++) {
+          const c = collidedList[k];
+          const b = c.block;
+          let pierced = false;
+
+          if (ball.pierceLeft > 0) {
+            pierced = true;
+            ball.pierceLeft--;
+            if (ball.insideBlocks) ball.insideBlocks.add(b.id);
+          } else {
+            shouldReflect = true;
+            totalNx += c.nx;
+            totalNy += c.ny;
+            if (c.pen > maxPen) maxPen = c.pen;
+          }
+
+          if (!hitThisStep.includes(b.id)) {
+            hitThisStep.push(b.id);
+            onHitBlock(b, pierced);
+          }
+        }
+
+        if (shouldReflect) {
+          const nLen = Math.hypot(totalNx, totalNy);
+          if (nLen > 0.0001) {
+            const nx = totalNx / nLen;
+            const ny = totalNy / nLen;
+            ball.x += nx * (maxPen + 0.05);
+            ball.y += ny * (maxPen + 0.05);
+            const dot = ball.vx * nx + ball.vy * ny;
+            if (dot < 0) {
+              ball.vx -= 2 * dot * nx;
+              ball.vy -= 2 * dot * ny;
+              if (!isSim) applyAccelBounce(ball);
+              else ball.bounceCount = (ball.bounceCount || 0) + 1;
+            }
+          }
+        } else {
+          break;
+        }
+      }
+
+      if (ball.insideBlocks && ball.insideBlocks.size > 0) {
+        for (const bid of Array.from(ball.insideBlocks)) {
+          const b = blockList.find((x) => x.id === bid);
+          if (!b || b.hp <= 0) {
+            ball.insideBlocks.delete(bid);
+            continue;
+          }
+          const cx = clamp(ball.x, b.x + CORNER_R, b.x + b.w - CORNER_R);
+          const cy = clamp(ball.y, b.y + CORNER_R, b.y + b.h - CORNER_R);
+          const minDist = br + CORNER_R;
+          if (Math.hypot(ball.x - cx, ball.y - cy) >= minDist + 0.5) {
+            ball.insideBlocks.delete(bid);
+          }
+        }
+      }
+    }
+
+    function calcBallDamage(ball, pIdx, adversityActive, overdriveActive, targetBlock) {
+      const p = players[pIdx];
+      const b = getBuild(pIdx);
+      let dmg = getEffectiveBallBaseAtk(pIdx, overdriveActive);
+
+      // ラッシュ型：ショット内コンボ火力上昇（Lv2: 15コンボ毎+1 / Lv4: 10コンボ毎+1）
+      if (p.buildId === 'rush') {
+        const effCombo = shotHitCombo + (overdriveActive ? 15 : 0);
+        if (p.buildLv >= 4) dmg += Math.min(5, Math.floor(effCombo / 10));
+        else if (p.buildLv >= 2) dmg += Math.min(4, Math.floor(effCombo / 15));
+      }
+
+      if (ball.hasHitWall && b.skills.wall_boost > 0) {
+        dmg += b.skills.wall_boost * 2;
+      }
+      if (b.skills.accel_bounce > 0 && ball.bounceCount > 0) {
+        dmg += Math.min(b.skills.accel_bounce * 3, ball.bounceCount * 0.5 * b.skills.accel_bounce);
+      }
+
+      // トリック型：壁反射ボーナス（最大3回）＆Lv4天井ブースト
+      if (p.buildId === 'trick') {
+        const wallCnt = Math.min(3, ball.wallBounceCount || 0);
+        if (wallCnt > 0) {
+          const perBounce = p.buildLv >= 3 ? 0.35 : 0.25;
+          dmg *= (1 + wallCnt * perBounce);
+        }
+        if (ball.ceilingBoosted) dmg *= 1.3;
+      }
+
+      // 妨害型：相手SPブロックへ1.5倍
+      if (p.buildId === 'disrupt' && targetBlock && targetBlock.owner === (1 - pIdx)) {
+        dmg *= 1.5;
+      }
+
+      if (ball.dmgScale && ball.dmgScale !== 1.0) dmg *= ball.dmgScale;
+      if (adversityActive) dmg *= 1.4;
+      return Math.max(1, Math.round(dmg));
+    }
+
+    // ==========================================
+    // 予測線計算（上部角距離固定）
+    // ==========================================
+    function computeTrajectory() {
+      const pIdx = currentPlayer;
+      const p = players[pIdx];
+      const build = getBuild(pIdx);
+      const rad = (-90 + aimTilt) * (Math.PI / 180);
+      const maxPathLen = Math.hypot(Math.max(launcherX, LOGICAL_W - launcherX), LAUNCH_Y - TOP_OFFSET);
+      const advActive = isAdversityReady(pIdx);
+      const odActive = p.overdriveReady;
+      const br = getBallRadiusForPlayer(pIdx);
+      const simBallCount = (p.buildId === 'rush' && odActive) ? Math.ceil(build.ballCount * 1.6) : build.ballCount;
+
+      const simBlocks = blocks.map((b) => ({
+        id: b.id, x: b.x, y: b.y, w: b.w, h: b.h, hp: b.hp, maxHp: b.maxHp, owner: b.owner
+      }));
+
+      const simBall = {
+        x: launcherX,
+        y: LAUNCH_Y,
+        r: br,
+        vx: Math.cos(rad) * BALL_SPEED,
+        vy: Math.sin(rad) * BALL_SPEED,
+        hasHitWall: false,
+        wallBounceCount: 0,
+        ceilingBoosted: false,
+        bounceCount: 0,
+        pierceLeft: getBasePierceForPlayer(pIdx, odActive),
+        onePunchLeft: (p.buildId === 'power' && odActive),
+        dmgScale: 1.0,
+        insideBlocks: new Set()
+      };
+
+      const points = [{ x: simBall.x, y: simBall.y, pierced: false }];
+      const hitDamageMap = new Map();
+      const onePunchHitSet = new Set();
+      let traveled = 0;
+      let isPiercingSegment = false;
+
+      for (let step = 0; step < 260 && traveled < maxPathLen; step++) {
+        for (let s = 0; s < SUBSTEPS; s++) {
+          const prevX = simBall.x;
+          const prevY = simBall.y;
+          simBall.vy += GRAVITY / SUBSTEPS;
+          simBall.x += simBall.vx / SUBSTEPS;
+          simBall.y += simBall.vy / SUBSTEPS;
+
+          if (simBall.x - br < 0) {
+            simBall.x = br;
+            simBall.vx = Math.abs(simBall.vx);
+            simBall.hasHitWall = true;
+            simBall.wallBounceCount++;
+            simBall.bounceCount++;
+            isPiercingSegment = false;
+          } else if (simBall.x + br > LOGICAL_W) {
+            simBall.x = LOGICAL_W - br;
+            simBall.vx = -Math.abs(simBall.vx);
+            simBall.hasHitWall = true;
+            simBall.wallBounceCount++;
+            simBall.bounceCount++;
+            isPiercingSegment = false;
+          }
+          if (simBall.y - br < TOP_OFFSET) {
+            simBall.y = TOP_OFFSET + br;
+            simBall.vy = Math.abs(simBall.vy);
+            simBall.hasHitWall = true;
+            simBall.wallBounceCount++;
+            simBall.bounceCount++;
+            if (p.buildId === 'trick' && p.buildLv >= 4) simBall.ceilingBoosted = true;
+            isPiercingSegment = false;
+          }
+
+          resolveBlockCollisions(simBall, simBlocks, true, (b, pierced) => {
+            isPiercingSegment = pierced;
+            if (simBall.onePunchLeft) {
+              simBall.onePunchLeft = false;
+              onePunchHitSet.add(b.id);
+              b.hp = 0;
+            } else {
+              const oneHitDmg = calcBallDamage(simBall, pIdx, advActive, odActive, b);
+              hitDamageMap.set(b.id, (hitDamageMap.get(b.id) || 0) + oneHitDmg);
+              b.hp -= oneHitDmg * simBallCount;
+            }
+          });
+
+          traveled += Math.hypot(simBall.x - prevX, simBall.y - prevY);
+          if (traveled >= maxPathLen || simBall.y > LOGICAL_H) break;
+        }
+        points.push({ x: simBall.x, y: simBall.y, pierced: isPiercingSegment });
+        if (simBall.y > LOGICAL_H) break;
+      }
+
+      const predictMap = new Map();
+      for (const bid of onePunchHitSet) predictMap.set(bid, 0);
+      for (const [bid, dmgPerBall] of hitDamageMap.entries()) {
+        if (predictMap.has(bid)) continue;
+        const realBlock = blocks.find((x) => x.id === bid);
+        if (!realBlock) continue;
+        let rem = realBlock.hp - dmgPerBall * simBallCount;
+        if (rem > 0 && build.skills.execute > 0) {
+          const thresh = (5 + build.skills.execute * 10) / 100;
+          if (rem <= realBlock.maxHp * thresh) rem = 0;
+        }
+        predictMap.set(bid, Math.max(0, Math.ceil(rem)));
+      }
+
+      trajectoryCache = { points, predictMap };
+      trajectoryDirty = false;
+    }
+
+    // ==========================================
+    // 発射リクエスト＆実行
+    // ==========================================
+    function requestFireShot() {
+      if (gameState !== 'AIM' || !isMyControlTurn(currentPlayer)) return;
+      ensureAudio();
+      if (isOnline) {
+        const angleFixed = Math.round(aimTilt * 100) / 100;
+        pushOnlineAction({ type: 'FIRE', player: currentPlayer, angle: angleFixed });
+      } else {
+        executeFireShot();
+      }
+    }
+
+    function executeFireShot() {
+      if (gameState !== 'AIM') return;
+      if (!hintDismissed) {
+        hintDismissed = true;
+        els.aimHint.classList.add('hidden');
+      }
+
+      // 発射開始時点で確実に1減算（2→1、1→0）
+      shotsLeft = Math.max(0, shotsLeft - 1);
+
+      gameState = 'FIRING';
+      shotFinished = false;
+      shotElapsed = 0;
+      lastShotBeepSec = 4;
+      allClearTriggered = false;
+      shotHitCombo = 0;
+      shotRushSpAwarded = false;
+      shotEnemySpBroken = 0;
+      shotAllMineBonusGiven = false;
+
+      const p = players[currentPlayer];
+      const build = getBuild(currentPlayer);
+      shotAdversityActive = isAdversityReady(currentPlayer);
+      shotOverdriveActive = p.overdriveReady;
+      p.overdriveReady = false;
+
+      fireAngleRad = (-90 + aimTilt) * (Math.PI / 180);
+      fireQueueTotal = (p.buildId === 'rush' && shotOverdriveActive)
+        ? Math.ceil(build.ballCount * 1.6)
+        : build.ballCount;
+      fireQueueCount = fireQueueTotal;
+      fireQueueTimer = 0;
+      fireBallSpawnedIdx = 0;
+
+      els.panelAim.classList.add('hidden');
+      els.panelWaiting.classList.add('hidden');
+      els.panelFiring.classList.remove('hidden');
+
+      if (shotOverdriveActive) {
+        spawnFloatingText(launcherX, LAUNCH_Y - 26, '🔥 必殺弾発動！', '#fde047');
+      }
+      if (build.skills.pre_destroy > 0) {
+        triggerPreDestroy(build.skills.pre_destroy);
+      }
+
+      checkAllClear();
+      updateHUD();
+    }
+
+    function triggerPreDestroy(lv) {
+      const targets = [];
+      const leftCorner = blocks.find((b) => b.hp > 0 && b.row === 0 && b.col === 0);
+      const rightCorner = blocks.find((b) => b.hp > 0 && b.row === 0 && b.col === COLS - 1);
+
+      if (lv === 1) {
+        const corners = [leftCorner, rightCorner].filter(Boolean);
+        if (corners.length > 0) targets.push(corners[Math.floor(gameRng() * corners.length)]);
+      } else if (lv === 2) {
+        if (leftCorner) targets.push(leftCorner);
+        if (rightCorner) targets.push(rightCorner);
+      } else {
+        if (leftCorner) targets.push(leftCorner);
+        if (rightCorner) targets.push(rightCorner);
+        const needMore = 3 - targets.length;
+        if (needMore > 0) {
+          const neutrals = blocks.filter((b) => b.hp > 0 && b.owner === -1 && !targets.includes(b));
+          for (let i = 0; i < needMore && neutrals.length > 0; i++) {
+            const idx = Math.floor(gameRng() * neutrals.length);
+            targets.push(neutrals.splice(idx, 1)[0]);
+          }
+        }
+      }
+      if (targets.length === 0) return;
+      playLaserSE();
+
+      const mult = getScoreMultiplier(currentPlayer, shotHitCombo);
+      for (let i = 0; i < targets.length; i++) {
+        const b = targets[i];
+        const cx = b.x + b.w / 2;
+        const cy = b.y + b.h / 2;
+        const halfPts = Math.floor((b.hp / 2) * mult);
+        players[currentPlayer].score += halfPts;
+        lasers.push({ x1: launcherX, y1: LAUNCH_Y, x2: cx, y2: cy, life: 1.0 });
+        effects.push({ type: 'lockon', x: cx, y: cy, r: 24, color: '#fbbf24', life: 1.0 });
+        b.hp = 0;
+        spawnParticles(cx, cy, '#fbbf24', 12);
+        spawnFloatingText(cx, cy, `⚡+${halfPts}`, '#fcd34d');
+        handleBlockDestroyed(b, true);
+      }
+      blocks = blocks.filter((b) => b.hp > 0);
+    }
+
+    function spawnOneBall() {
+      const p = players[currentPlayer];
+      const br = getBallRadiusForPlayer(currentPlayer);
+      const idx = fireBallSpawnedIdx;
+      const isFirstBall = idx === 0;
+      fireBallSpawnedIdx++;
+      recoilOffset = shotOverdriveActive ? 9 : 6;
+
+      // ラッシュ型 Lv3: 末尾1発分裂 / Lv5: 末尾2発分裂（威力強化）
+      let canSplitOnHit = false;
+      if (p.buildId === 'rush') {
+        const splitTail = p.buildLv >= 5 ? 2 : (p.buildLv >= 3 ? 1 : 0);
+        if (splitTail > 0 && idx >= fireQueueTotal - splitTail) canSplitOnHit = true;
+      }
+
+      // 妨害型 必殺弾: 先頭2発（Lv5は全弾）がペイント侵食弾
+      const paintActive = p.buildId === 'disrupt' && shotOverdriveActive && (p.buildLv >= 5 || idx < 2);
+
+      balls.push({
+        x: launcherX,
+        y: LAUNCH_Y,
+        r: br,
+        vx: Math.cos(fireAngleRad) * BALL_SPEED,
+        vy: Math.sin(fireAngleRad) * BALL_SPEED,
+        hasHitWall: false,
+        wallBounceCount: 0,
+        ceilingBoosted: false,
+        mirrorSplitUsed: false,
+        bounceCount: 0,
+        pierceLeft: getBasePierceForPlayer(currentPlayer, shotOverdriveActive),
+        onePunchActive: (p.buildId === 'power' && shotOverdriveActive && isFirstBall),
+        paintActive,
+        canSplitOnHit,
+        dmgScale: 1.0,
+        insideBlocks: new Set(),
+        trail: []
+      });
+      playTone(shotOverdriveActive ? 220 : 320, 'sine', 0.06, 0.06, 150);
+    }
+
+    function handleBallHitBlock(ball, b, pierced) {
+      if (b.hp <= 0) return;
+      const pIdx = currentPlayer;
+      const enemyIdx = 1 - pIdx;
+      const p = players[pIdx];
+      const build = getBuild(pIdx);
+
+      shotHitCombo++;
+      build.totalCombo++;
+      if (shotHitCombo > p.maxShotCombo) p.maxShotCombo = shotHitCombo;
+
+      // ラッシュ型 Lv5：1ショット40コンボでSP+0.5
+      if (p.buildId === 'rush' && p.buildLv >= 5 && !shotRushSpAwarded && shotHitCombo >= 40) {
+        shotRushSpAwarded = true;
+        build.sp = Math.round((build.sp + 0.5) * 100) / 100;
+        spawnFloatingText(LOGICAL_W / 2, LOGICAL_H * 0.34, '🔥40 COMBO! SP +0.5', '#facc15');
+        playItemSE();
+      }
+
+      // ラッシュ型 Lv3/Lv5：末尾弾の初回ヒット時2発分裂
+      if (ball.canSplitOnHit) {
+        ball.canSplitOnHit = false;
+        const baseAng = Math.atan2(ball.vy, ball.vx);
+        const spd = Math.hypot(ball.vx, ball.vy);
+        const splitScale = p.buildLv >= 5 ? 0.85 : 0.6;
+        const offsets = [-18 * Math.PI / 180, 18 * Math.PI / 180];
+        for (let k = 0; k < offsets.length; k++) {
+          const ang = baseAng + offsets[k];
+          balls.push({
+            x: ball.x, y: ball.y,
+            r: Math.max(5.2, (ball.r || BASE_BALL_R) * 0.78),
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            hasHitWall: ball.hasHitWall, wallBounceCount: ball.wallBounceCount,
+            ceilingBoosted: ball.ceilingBoosted, mirrorSplitUsed: true,
+            bounceCount: ball.bounceCount, pierceLeft: 0,
+            onePunchActive: false, paintActive: false, canSplitOnHit: false,
+            dmgScale: splitScale, insideBlocks: new Set([b.id]), trail: []
+          });
+        }
+        effects.push({ type: 'shockwave', x: ball.x, y: ball.y, r: 6, maxR: 26, color: '#facc15', life: 1.0 });
+      }
+
+      if (pierced) {
+        const ang = Math.atan2(ball.vy, ball.vx);
+        effects.push({ type: 'slash', x: ball.x, y: ball.y, ang, color: '#00f5ff', life: 1.0 });
+        spawnParticles(ball.x, ball.y, '#00f5ff', 6);
+      }
+
+      if (build.skills.combo_master > 0) {
+        const milestones = Math.floor(build.totalCombo / 80);
+        if (milestones > build.comboBonusGiven) {
+          const diff = milestones - build.comboBonusGiven;
+          build.comboBonusGiven = milestones;
+          shotsLeft += diff;
+          spawnFloatingText(LOGICAL_W / 2, LOGICAL_H * 0.42, `👑COMBO +${diff} SHOT!`, '#fde047');
+          playItemSE();
+        }
+      }
+
+      // 妨害型 必殺弾ペイント侵食 / スキル「全て俺のもの」
+      if (ball.paintActive && b.owner === -1) {
+        b.owner = pIdx;
+        effects.push({ type: 'ripple', x: b.x + b.w / 2, y: b.y + b.h / 2, r: 8, maxR: 38, color: PLAYER_THEME[pIdx].color, life: 1.0 });
+        spawnFloatingText(b.x + b.w / 2, b.y + 10, 'PAINT!', PLAYER_THEME[pIdx].color);
+      } else if (build.skills.all_mine > 0 && b.owner === -1) {
+        b.owner = enemyIdx;
+        effects.push({ type: 'ripple', x: b.x + b.w / 2, y: b.y + b.h / 2, r: 8, maxR: 38, color: '#d946ef', life: 1.0 });
+        spawnFloatingText(b.x + b.w / 2, b.y + 10, 'CONVERT!', '#f43f5e');
+      }
+
+      // パワー型 必殺弾1発目ワンパン
+      if (ball.onePunchActive) {
+        ball.onePunchActive = false;
+        const remHp = b.hp;
+        b.hp = 0;
+        b.flash = 1.0;
+        const scoreGain = Math.max(1, Math.round(remHp * 2.0 * getScoreMultiplier(pIdx, shotHitCombo)));
+        p.score += scoreGain;
+        playOnePunchSE();
+        hitstopFrames = Math.max(hitstopFrames, 5);
+        triggerShake(7.5, 11);
+        screenFlashColor = '#fb923c';
+        screenFlashAlpha = 0.4;
+        effects.push({ type: 'explosion', x: b.x + b.w / 2, y: b.y + b.h / 2, r: 12, maxR: 58, color: '#fde047', life: 1.0 });
+        spawnParticles(b.x + b.w / 2, b.y + b.h / 2, '#fde047', 16);
+        spawnFloatingText(b.x + b.w / 2, b.y + b.h / 2 - 10, `💥ONE PUNCH! +${scoreGain}`, '#fde047');
+        handleBlockDestroyed(b, false);
+        return;
+      }
+
+      let dmg = calcBallDamage(ball, pIdx, shotAdversityActive, shotOverdriveActive, b);
+      let executed = false;
+
+      if (build.skills.execute > 0) {
+        const thresh = (5 + build.skills.execute * 10) / 100;
+        if ((b.hp - dmg > 0 && (b.hp - dmg) <= b.maxHp * thresh) || b.hp <= b.maxHp * thresh) {
+          dmg = b.hp;
+          executed = true;
+        }
+      }
+
+      const actualDmg = Math.min(b.hp, dmg);
+      b.hp -= actualDmg;
+      b.flash = 1.0;
+
+      let extraMult = 1.0;
+      if (p.buildId === 'trick' && shotOverdriveActive && pierced) extraMult *= 1.3;
+      if (p.buildId === 'disrupt' && shotOverdriveActive && b.owner === pIdx && b.hp <= 0) extraMult *= 1.5;
+
+      const scoreGain = Math.max(1, Math.round(actualDmg * getScoreMultiplier(pIdx, shotHitCombo) * extraMult));
+      p.score += scoreGain;
+
+      playHitSE(shotHitCombo - 1);
+      spawnParticles(ball.x, ball.y, PLAYER_THEME[pIdx].color, 4);
+
+      if (executed) {
+        effects.push({ type: 'cross', x: b.x + b.w / 2, y: b.y + b.h / 2, color: '#ef4444', life: 1.0 });
+        spawnFloatingText(b.x + b.w / 2, b.y + b.h / 2, 'EXECUTE!', '#fb7185');
+      }
+
+      if (b.hp <= 0) {
+        handleBlockDestroyed(b, false);
+      }
+    }
+
+    // パワー型 Lv2〜Lv5 爆発 ＆ 妨害型 Lv3 衝撃波の安全キュー（無限再帰防止）
+    function processChainAOE(initialDestroyedBlock) {
+      const pIdx = currentPlayer;
+      const p = players[pIdx];
+      const isPowerExp = (p.buildId === 'power' && p.buildLv >= 2);
+      const isDisruptWave = (p.buildId === 'disrupt' && p.buildLv >= 3 && initialDestroyedBlock.owner === pIdx);
+      if (!isPowerExp && !isDisruptWave) return;
+
+      const scoreMult = getScoreMultiplier(pIdx, shotHitCombo);
+      const queue = [initialDestroyedBlock];
+      const processedIds = new Set([initialDestroyedBlock.id]);
+
+      while (queue.length > 0) {
+        const src = queue.shift();
+        const scx = src.x + src.w / 2;
+        const scy = src.y + src.h / 2;
+
+        let mode = null;
+        if (p.buildId === 'power' && p.buildLv >= 2) mode = 'power';
+        else if (p.buildId === 'disrupt' && p.buildLv >= 3 && src.owner === pIdx) mode = 'disrupt';
+        if (!mode) continue;
+
+        const radiusCells = mode === 'power' ? (p.buildLv >= 4 ? 2 : 1) : 1;
+        const dmgMult = mode === 'power' ? (p.buildLv >= 5 ? 2.0 : (p.buildLv >= 3 ? 1.5 : 1.0)) : 0.5;
+        const aoeDmg = Math.max(1, Math.round(getRawBaseAtk(pIdx) * dmgMult));
+
+        playExplosionSE();
+        effects.push({
+          type: 'explosion',
+          x: scx, y: scy, r: 10,
+          maxR: radiusCells * CELL + 20,
+          color: mode === 'power' ? '#fb923c' : PLAYER_THEME[pIdx].color,
+          life: 1.0
+        });
+
+        for (let i = 0; i < blocks.length; i++) {
+          const target = blocks[i];
+          if (target.hp <= 0 || target.id === src.id) continue;
+          const distRow = Math.abs(target.row - src.row);
+          const distCol = Math.abs(target.col - src.col);
+          const inRange = mode === 'power'
+            ? (Math.max(distRow, distCol) <= radiusCells)
+            : (distRow + distCol === 1);
+
+          if (inRange) {
+            const actual = Math.min(target.hp, aoeDmg);
+            target.hp -= actual;
+            target.flash = 1.0;
+            const pts = Math.max(1, Math.round(actual * scoreMult));
+            p.score += pts;
+            spawnParticles(target.x + target.w / 2, target.y + target.h / 2, mode === 'power' ? '#fb923c' : PLAYER_THEME[pIdx].color, 5);
+
+            if (target.hp <= 0) {
+              awardBlockDestructionRewards(target, false);
+              if (!processedIds.has(target.id)) {
+                processedIds.add(target.id);
+                queue.push(target);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    function awardBlockDestructionRewards(b, fromPreDestroy) {
+      const pIdx = currentPlayer;
+      const enemyIdx = 1 - pIdx;
+      const p = players[pIdx];
+      const build = getBuild(pIdx);
+      const cx = b.x + b.w / 2;
+      const cy = b.y + b.h / 2;
+
+      if (!fromPreDestroy) {
+        playBreakSE();
+        hitstopFrames = Math.max(hitstopFrames, 2);
+        triggerShake(4.0, 7);
+      }
+
+      const col = b.owner === 0 ? '#00e5ff' : b.owner === 1 ? '#ff4d6d' : '#94a3b8';
+      spawnParticles(cx, cy, col, 10);
+
+      // 妨害型 Lv2：ノーマル破壊時30%で隣接ノーマル1個を自色SP化
+      if (!fromPreDestroy && p.buildId === 'disrupt' && p.buildLv >= 2 && b.owner === -1) {
+        if (gameRng() < 0.30) {
+          const adj = blocks.filter((nb) =>
+            nb.hp > 0 && nb.owner === -1 && Math.max(Math.abs(nb.row - b.row), Math.abs(nb.col - b.col)) <= 1
+          );
+          if (adj.length > 0) {
+            const pick = adj[Math.floor(gameRng() * adj.length)];
+            pick.owner = pIdx;
+            effects.push({ type: 'ripple', x: pick.x + pick.w / 2, y: pick.y + pick.h / 2, r: 8, maxR: 34, color: PLAYER_THEME[pIdx].color, life: 1.0 });
+            spawnFloatingText(pick.x + pick.w / 2, pick.y + 10, 'SPREAD!', PLAYER_THEME[pIdx].color);
+          }
+        }
+      }
+
+      if (b.owner === pIdx) {
+        build.sp = Math.round((build.sp + 1) * 100) / 100;
+        spawnFloatingText(cx, cy - 8, 'SP +1', PLAYER_THEME[pIdx].color);
+      } else if (b.owner === enemyIdx) {
+        p.score += DENY_BONUS_SCORE;
+
+        let stealSp = 0;
+        if (p.buildId === 'disrupt') {
+          stealSp += (p.buildLv >= 4 ? 0.75 : 0.5);
+          if (p.buildLv >= 4 && players[enemyIdx].score > 0) {
+            const drain = Math.min(150, Math.floor(players[enemyIdx].score * 0.03));
+            if (drain > 0) {
+              players[enemyIdx].score -= drain;
+              p.score += drain;
+              spawnFloatingText(cx, cy + 8, `DRAIN +${drain}`, '#f43f5e');
+            }
+          }
+        }
+        if (build.skills.all_mine > 0) {
+          stealSp += 0.5;
+          shotEnemySpBroken++;
+          if (shotEnemySpBroken >= 4 && !shotAllMineBonusGiven) {
+            shotAllMineBonusGiven = true;
+            shotsLeft++;
+            screenFlashColor = '#d946ef';
+            screenFlashAlpha = 0.35;
+            spawnFloatingText(LOGICAL_W / 2, LOGICAL_H * 0.36, 'ALL MINE! +1 SHOT!', '#f0abfc');
+            playClearSE();
+          }
+        }
+
+        if (stealSp > 0) {
+          build.sp = Math.round((build.sp + stealSp) * 100) / 100;
+          spawnFloatingText(cx, cy - 8, `SP +${formatSp(stealSp)}`, '#e879f9');
+        } else {
+          spawnFloatingText(cx, cy - 8, `DENY +${DENY_BONUS_SCORE}`, '#fde047');
+        }
+      }
+    }
+
+    function handleBlockDestroyed(b, fromPreDestroy) {
+      awardBlockDestructionRewards(b, fromPreDestroy);
+      if (!fromPreDestroy) {
+        processChainAOE(b);
+      }
+    }
+
+    // ==========================================
+    // ALL CLEAR処理
+    // ==========================================
+    function checkAllClear() {
+      if (allClearTriggered) return;
+      if (blocks.some((b) => b.hp > 0)) return;
+
+      allClearTriggered = true;
+      totalAllClears++;
+      const pIdx = currentPlayer;
+      const p = players[pIdx];
+      const build = getBuild(pIdx);
+      p.allClears++;
+
+      screenFlashColor = '#ffffff';
+      screenFlashAlpha = 0.55;
+      playClearSE();
+      triggerShake(6, 12);
+
+      const celebrateColors = ['#fde047', '#22d3ee', '#fb7185', '#a855f7', '#34d399'];
+      for (let i = 0; i < 32; i++) {
+        const col = celebrateColors[i % celebrateColors.length];
+        spawnParticles(LOGICAL_W * (0.2 + Math.random() * 0.6), LOGICAL_H * (0.2 + Math.random() * 0.4), col, 1);
+      }
+
+      let autoCount = 0;
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (!it.collected) {
+          it.collected = true;
+          autoCount++;
+          build.ballCount++;
+          spawnParticles(it.x, it.y, '#34d399', 8);
+          spawnFloatingText(it.x, it.y, '+1 AUTO!', '#6ee7b7');
+        }
+      }
+      if (autoCount > 0) playItemSE();
+
+      if (build.skills.clear_sp > 0) {
+        build.sp = Math.round((build.sp + build.skills.clear_sp) * 100) / 100;
+        spawnFloatingText(LOGICAL_W / 2, LOGICAL_H * 0.28, `CLEAR SP +${build.skills.clear_sp}`, '#fcd34d');
+      }
+
+      const prevLv = p.buildLv;
+      if (p.buildLv < 5) p.buildLv++;
+      p.overdriveReady = true;
+
+      let promotedLv = 0;
+      if (totalAllClears >= 10) promotedLv = 5;
+      else if (totalAllClears >= 8) promotedLv = 4;
+      else if (totalAllClears >= 5) promotedLv = 3;
+
+      let milestoneTriggered = false;
+      if (promotedLv > 0) {
+        for (let i = 0; i < 2; i++) {
+          if (players[i].buildLv < promotedLv) {
+            players[i].buildLv = promotedLv;
+            milestoneTriggered = true;
+          }
+        }
+      }
+
+      if (milestoneTriggered) {
+        spawnFloatingText(LOGICAL_W / 2, LOGICAL_H * 0.38, `🌟 合計${totalAllClears}一掃！全員 Lv.${promotedLv}昇格！`, '#fde047');
+      } else if (p.buildLv > prevLv) {
+        spawnFloatingText(LOGICAL_W / 2, LOGICAL_H * 0.38, `✨ ALL CLEAR! Lv.${p.buildLv} & 必殺弾!`, '#fde047');
+      } else {
+        spawnFloatingText(LOGICAL_W / 2, LOGICAL_H * 0.38, `✨ ALL CLEAR! 必殺弾 READY!`, '#fde047');
+      }
+
+      currentBlockHp = calcWaveHp(totalAllClears);
+      spawnWave(currentBlockHp);
+      finishShot();
+    }
+
+    function finishShot() {
+      if (shotFinished) return;
+      shotFinished = true;
+      balls = [];
+      fireQueueCount = 0;
+      blocks = blocks.filter((b) => b.hp > 0);
+
+      if (shotHitCombo > 0) triggerComboPopup(shotHitCombo);
+
+      checkAndProcessUpgrade(currentPlayer, () => {
+        if (shotsLeft > 0) {
+          enterAimPhase();
+        } else {
+          // 妨害型 Lv5：ターン終了時に盤面ノーマル1個を自動自色SP化
+          const curP = players[currentPlayer];
+          if (curP.buildId === 'disrupt' && curP.buildLv >= 5) {
+            const neutrals = blocks.filter((nb) => nb.hp > 0 && nb.owner === -1);
+            if (neutrals.length > 0) {
+              const pick = neutrals[Math.floor(gameRng() * neutrals.length)];
+              pick.owner = currentPlayer;
+              effects.push({ type: 'ripple', x: pick.x + pick.w / 2, y: pick.y + pick.h / 2, r: 8, maxR: 36, color: PLAYER_THEME[currentPlayer].color, life: 1.0 });
+              spawnFloatingText(pick.x + pick.w / 2, pick.y + 10, '😈AUTO PAINT!', PLAYER_THEME[currentPlayer].color);
+            }
+          }
+
+          if (currentPlayer === 0) {
+            currentPlayer = 1;
+            shotsLeft = BASE_SHOTS_PER_TURN;
+            spawnTurnItem();
+            enterAimPhase();
+            showBanner(`${PLAYER_THEME[1].name} TURN!`, `ROUND ${round} / ${MAX_ROUNDS} ・ ${getPlayerBuildDef(1).short} Lv.${players[1].buildLv}`, 1);
+          } else {
+            if (round >= MAX_ROUNDS) {
+              endGame();
+              return;
+            }
+            round++;
+            currentPlayer = 0;
+            shotsLeft = BASE_SHOTS_PER_TURN;
+            spawnTurnItem();
+            enterAimPhase();
+            showBanner(`${PLAYER_THEME[0].name} TURN!`, `ROUND ${round} / ${MAX_ROUNDS} ・ ${getPlayerBuildDef(0).short} Lv.${players[0].buildLv}`, 0);
+          }
+        }
+        updateHUD();
+      });
+    }
+
+    function triggerComboPopup(count) {
+      let color = '#e2e8f0';
+      let label = `${count} Combo!`;
+      if (count >= 60) { color = '#fde047'; label = `🔥 ${count} COMBO!! 🔥`; playClearSE(); }
+      else if (count >= 30) { color = '#fb7185'; label = `⚡ ${count} Combo! ⚡`; playTone(783.99, 'triangle', 0.18, 0.1); }
+      else if (count >= 10) { color = '#38bdf8'; playTone(587.33, 'triangle', 0.14, 0.08); }
+      comboPopup = { text: label, color, life: 1.35, maxLife: 1.35 };
+    }
+
+    // ==========================================
+    // スキル選択・排他仕様（3重ガード）
+    // ==========================================
+    function isExclusiveBlocked(pIdx, skillId) {
+      if (skillId !== 'all_mine' && skillId !== 'combo_master') return false;
+      const myBuild = getBuild(pIdx);
+      if (myBuild.skills.all_mine > 0 || myBuild.skills.combo_master > 0) return true;
+      if (!shareMode) {
+        const oppBuild = getBuild(1 - pIdx);
+        if (oppBuild.skills[skillId] > 0) return true;
+      }
+      return false;
+    }
+
+    function getAvailableSkills(pIdx) {
+      const myBuild = getBuild(pIdx);
+      return SKILL_DEFS.filter((def) => {
+        if (myBuild.skills[def.id] >= def.maxLv) return false;
+        if (isExclusiveBlocked(pIdx, def.id)) return false;
+        return true;
+      });
+    }
+
+    function drawRandomSkillChoices(eligible) {
+      const pool = eligible.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(gameRng() * (i + 1));
+        const tmp = pool[i];
+        pool[i] = pool[j];
+        pool[j] = tmp;
+      }
+      return pool.slice(0, 3);
+    }
+
+    function checkAndProcessUpgrade(pIdx, onDone) {
+      const build = getBuild(pIdx);
+      const need = getRequiredSp(build.upgradeCount);
+      if (build.sp + 0.001 < need) { onDone(); return; }
+
+      const eligible = getAvailableSkills(pIdx);
+      if (eligible.length === 0) { onDone(); return; }
+
+      gameState = 'SKILL';
+      skillPendingPlayer = pIdx;
+      skillPendingCallback = onDone;
+      skillRerollsLeft = MAX_REROLLS;
+      skillTimer = SKILL_TIME_INITIAL;
+      skillTimerMax = SKILL_TIME_INITIAL;
+      oppSkillGraceTimer = 0;
+      skillAutoSent = false;
+
+      currentSkillChoices = drawRandomSkillChoices(eligible);
+
+      if (isMyControlTurn(pIdx)) {
+        openSkillModalUI(pIdx, eligible.length);
+      } else {
+        els.modalSkill.classList.add('hidden');
+        els.oppSkillOverlay.classList.remove('hidden');
+      }
+      updateSkillTimerUI();
+    }
+
+    function openSkillModalUI(pIdx, eligibleCount) {
+      const build = getBuild(pIdx);
+      els.skillModalTitle.textContent = shareMode ? '共通スキルを強化' : `${PLAYER_THEME[pIdx].name} スキル強化`;
+      els.skillPickerLabel.textContent = shareMode ? '両プレイヤー共通で強化されます' : `${PLAYER_THEME[pIdx].name} のみ強化されます`;
+      els.skillPickerLabel.style.color = PLAYER_THEME[pIdx].color;
+      renderSkillChoices(build);
+      updateRerollButton(pIdx, eligibleCount);
+      els.modalSkill.classList.remove('hidden');
+    }
+
+    function renderSkillChoices(build) {
+      els.skillListEl.innerHTML = '';
+      for (let i = 0; i < currentSkillChoices.length; i++) {
+        const def = currentSkillChoices[i];
+        const nextLv = build.skills[def.id] + 1;
+        const cat = CAT_META[def.cat];
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'skill-option';
+        btn.innerHTML = `
+          <div class="skill-opt-top">
+            <div class="skill-opt-name">
+              ${getSkillSvg(def.id, 'skill-svg-md')}
+              <span>${def.name}</span>
+              <span class="cat-tag ${cat.cls}">${cat.label}</span>
+            </div>
+            <span class="skill-lv-tag">Lv.${nextLv}/${def.maxLv}</span>
+          </div>
+          <div class="skill-opt-desc">${def.desc(nextLv)}</div>
+        `;
+        btn.addEventListener('click', () => requestSelectSkill(def));
+        els.skillListEl.appendChild(btn);
+      }
+    }
+
+    function updateRerollButton(pIdx, eligibleCount) {
+      const cost = Math.ceil(players[pIdx].score * 0.05);
+      const canReroll = skillRerollsLeft > 0 && players[pIdx].score > 0 && eligibleCount > 3;
+      els.btnReroll.disabled = !canReroll;
+      if (eligibleCount <= 3) els.btnReroll.textContent = '🔄 リロール不可（候補3種以下）';
+      else if (skillRerollsLeft <= 0) els.btnReroll.textContent = '🔄 リロール終了 (残0回)';
+      else if (players[pIdx].score <= 0) els.btnReroll.textContent = '🔄 リロール不可（スコア不足）';
+      else els.btnReroll.textContent = `🔄 リロール (残${skillRerollsLeft}回 / -${cost}pt・5%)`;
+    }
+
+    function updateSkillTimerUI() {
+      const pct = clamp((skillTimer / skillTimerMax) * 100, 0, 100);
+      const urgent = skillTimer <= 2.0;
+      els.skillTimerSec.textContent = `${Math.max(0, skillTimer).toFixed(1)}s`;
+      els.skillTimerSec.classList.toggle('timer-urgent', urgent);
+      els.skillTimerBar.style.width = `${pct}%`;
+      els.skillTimerBar.style.background = urgent ? '#fb7185' : '#fbbf24';
+      els.oppSkillTimerTxt.textContent = skillTimer > 0 ? `残り目安 ${skillTimer.toFixed(1)}秒` : '通信待機中...';
+    }
+
+    function requestSkillReroll() {
+      if (gameState !== 'SKILL' || !isMyControlTurn(skillPendingPlayer)) return;
+      ensureAudio();
+      if (isOnline) pushOnlineAction({ type: 'REROLL', player: skillPendingPlayer });
+      else executeSkillReroll();
+    }
+
+    function executeSkillReroll() {
+      const pIdx = skillPendingPlayer;
+      const build = getBuild(pIdx);
+      const eligible = getAvailableSkills(pIdx);
+      const cost = Math.ceil(players[pIdx].score * 0.05);
+      if (skillRerollsLeft <= 0 || players[pIdx].score <= 0 || eligible.length <= 3) return;
+
+      players[pIdx].score = Math.max(0, players[pIdx].score - cost);
+      skillRerollsLeft--;
+      skillTimer = SKILL_TIME_REROLL;
+      skillTimerMax = SKILL_TIME_REROLL;
+      oppSkillGraceTimer = 0;
+      skillAutoSent = false;
+      playTone(440, 'triangle', 0.08, 0.07, 660);
+
+      currentSkillChoices = drawRandomSkillChoices(eligible);
+      if (isMyControlTurn(pIdx)) {
+        renderSkillChoices(build);
+        updateRerollButton(pIdx, eligible.length);
+      }
+      updateSkillTimerUI();
+      updateHUD();
+    }
+
+    function requestSelectSkill(def) {
+      if (gameState !== 'SKILL' || !isMyControlTurn(skillPendingPlayer)) return;
+      ensureAudio();
+      if (isOnline) pushOnlineAction({ type: 'SELECT_SKILL', player: skillPendingPlayer, skillId: def.id });
+      else executeSelectSkill(def);
+    }
+
+    function executeSelectSkill(def) {
+      const pIdx = skillPendingPlayer;
+      const build = getBuild(pIdx);
+      if (isExclusiveBlocked(pIdx, def.id)) return;
+      if (build.skills[def.id] >= def.maxLv) return;
+
+      const need = getRequiredSp(build.upgradeCount);
+      build.sp = Math.max(0, Math.round((build.sp - need) * 100) / 100);
+      build.upgradeCount++;
+      build.skills[def.id]++;
+      if (def.id === 'ammo_up') build.ballCount++;
+
+      playItemSE();
+      els.modalSkill.classList.add('hidden');
+      els.oppSkillOverlay.classList.add('hidden');
+      trajectoryDirty = true;
+      updateHUD();
+
+      const cb = skillPendingCallback;
+      checkAndProcessUpgrade(pIdx, cb);
+    }
+
+    // ==========================================
+    // 所持スキル詳細＆リザルト
+    // ==========================================
+    function openSkillDetail(pIdx) {
+      if (gameState === 'GAMEOVER' || gameState === 'TITLE') return;
+      detailModalOpen = true;
+      const p = players[pIdx];
+      const build = getBuild(pIdx);
+      const bDef = getPlayerBuildDef(pIdx);
+
+      els.detailTitle.textContent = `${PLAYER_THEME[pIdx].name}：${bDef.short} Lv.${p.buildLv}`;
+      els.detailTitle.style.color = PLAYER_THEME[pIdx].color;
+      els.detailSub.textContent = `累計COMBO: ${build.totalCombo} ／ 最大ショットCOMBO: ${p.maxShotCombo} ／ 一掃: ${p.allClears}回`;
+
+      els.detailList.innerHTML = '';
+      const bCard = document.createElement('div');
+      bCard.className = 'detail-item';
+      bCard.style.borderColor = 'rgba(249, 115, 22, 0.7)';
+      let lvText = '';
+      for (let lv = 0; lv < bDef.levels.length; lv++) {
+        const active = (lv + 1) <= p.buildLv;
+        lvText += `<div style="font-size:10px; color:${active ? '#fed7aa' : '#64748b'}; margin-top:2px;">${active ? '✔' : '🔒'} Lv.${lv + 1}: ${bDef.levels[lv]}</div>`;
+      }
+      bCard.innerHTML = `<div style="font-size:12px; font-weight:900; color:#fb923c;">${bDef.short}（現在 Lv.${p.buildLv}/5）${p.overdriveReady ? ' 🔥必殺弾READY!' : ''}</div>${lvText}`;
+      els.detailList.appendChild(bCard);
+
+      let count = 0;
+      for (let i = 0; i < SKILL_DEFS.length; i++) {
+        const def = SKILL_DEFS[i];
+        const lv = build.skills[def.id];
+        if (lv <= 0) continue;
+        count++;
+        const cat = CAT_META[def.cat];
+        const div = document.createElement('div');
+        div.className = 'detail-item';
+        div.innerHTML = `
+          <div class="skill-opt-top">
+            <div class="skill-opt-name">
+              ${getSkillSvg(def.id, 'skill-svg-md')}
+              <span>${def.name}</span>
+              <span class="cat-tag ${cat.cls}">${cat.label}</span>
+            </div>
+            <span class="skill-lv-tag">Lv.${lv}/${def.maxLv}</span>
+          </div>
+          <div class="skill-opt-desc">${def.desc(lv)}</div>
+        `;
+        els.detailList.appendChild(div);
+      }
+      if (count === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'text-align:center; color:#94a3b8; font-size:11px; padding:10px 0;';
+        empty.textContent = 'まだ追加スキルを所持していません';
+        els.detailList.appendChild(empty);
+      }
+      els.modalDetail.classList.remove('hidden');
+    }
+
+    function buildResultSkillsHtml(pIdx) {
+      const b = getBuild(pIdx);
+      let html = '';
+      for (let i = 0; i < SKILL_DEFS.length; i++) {
+        const def = SKILL_DEFS[i];
+        const lv = b.skills[def.id];
+        if (lv > 0) {
+          html += `<span class="mini-badge" style="background:#0f172a; border:1px solid #334155; border-radius:4px; padding:1px 3px;">${getSkillSvg(def.id, 'skill-svg-sm')}${lv > 1 ? lv : ''}</span>`;
+        }
+      }
+      return html || '<span style="font-size:9px; color:#64748b;">スキルなし</span>';
+    }
+
+    function endGame() {
+      gameState = 'GAMEOVER';
+      stopHeartbeat();
+      els.oppSkillOverlay.classList.add('hidden');
+      els.goModeBadge.textContent = shareMode ? '共通化: ON' : '共通化: OFF';
+      els.goScoreP1.textContent = players[0].score.toLocaleString();
+      els.goScoreP2.textContent = players[1].score.toLocaleString();
+      els.goMetaP1.innerHTML = `${getPlayerBuildDef(0).short} Lv.${players[0].buildLv}<br/>最大COMBO: ${players[0].maxShotCombo} / 一掃: ${players[0].allClears}回`;
+      els.goMetaP2.innerHTML = `${getPlayerBuildDef(1).short} Lv.${players[1].buildLv}<br/>最大COMBO: ${players[1].maxShotCombo} / 一掃: ${players[1].allClears}回`;
+      els.goSkillsP1.innerHTML = buildResultSkillsHtml(0);
+      els.goSkillsP2.innerHTML = buildResultSkillsHtml(1);
+      els.goSub.textContent = `合計ALL CLEAR: ${totalAllClears}回 ／ 到達HP: ${currentBlockHp}`;
+
+      if (players[0].score > players[1].score) {
+        els.goWinner.textContent = 'PLAYER 1 WIN!';
+        els.goWinner.style.color = '#22d3ee';
+      } else if (players[1].score > players[0].score) {
+        els.goWinner.textContent = 'PLAYER 2 WIN!';
+        els.goWinner.style.color = '#fb7185';
+      } else {
+        els.goWinner.textContent = 'DRAW GAME!';
+        els.goWinner.style.color = '#fcd34d';
+      }
+
+      els.btnRetry.classList.toggle('hidden', isOnline);
+      if (isOnline && myPlayerIdx === 0 && fb && currentUser && currentRoomCode) {
+        const roomRef = fb.doc(fb.db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoomCode);
+        fb.updateDoc(roomRef, { status: 'finished', updatedAt: Date.now() }).catch(() => {});
+      }
+
+      playClearSE();
+      els.modalGameover.classList.remove('hidden');
+    }
+
+    function returnToTitle() {
+      cleanupOnlineRoom();
+      gameState = 'TITLE';
+      els.modalCodex.classList.add('hidden');
+      els.modalSkill.classList.add('hidden');
+      els.modalDetail.classList.add('hidden');
+      els.modalGameover.classList.add('hidden');
+      els.modalLeaveConfirm.classList.add('hidden');
+      els.modalOpponentLeft.classList.add('hidden');
+      els.oppSkillOverlay.classList.add('hidden');
+      els.lobbyMain.classList.remove('hidden');
+      els.lobbyOnline.classList.add('hidden');
+      els.lobbyWaiting.classList.add('hidden');
+      els.screenTitle.classList.remove('hidden');
+      updateTitleShareButton();
+    }
+
+    // ==========================================
+    // エフェクト・UI更新
+    // ==========================================
+    function spawnParticles(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        if (particles.length >= MAX_PARTICLES) particles.shift();
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.4 + Math.random() * 3.8;
+        particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 2 + Math.random() * 2.4, color, life: 1.0 });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color) {
+      if (floatingTexts.length >= MAX_FLOATING_TEXTS) floatingTexts.shift();
+      floatingTexts.push({ x: clamp(x, 54, LOGICAL_W - 54), y, text, color: color || '#ffffff', life: 1.0 });
+    }
+
+    function triggerShake(power, frames) {
+      shakePower = Math.max(shakePower, power);
+      shakeFrames = Math.max(shakeFrames, frames);
+    }
+
+    function showBanner(title, sub, pIdx) {
+      els.turnBannerTitle.textContent = title;
+      els.turnBannerTitle.style.color = PLAYER_THEME[pIdx].color;
+      els.turnBannerSub.textContent = sub;
+      els.turnBannerBox.style.borderColor = PLAYER_THEME[pIdx].color;
+      els.turnBanner.classList.remove('hidden');
+      bannerTimer = 1.05;
+    }
+
+    function updateTitleShareButton() {
+      els.btnTitleShare.textContent = shareMode ? '共通化: ON' : '共通化: OFF';
+      els.btnTitleShare.classList.toggle('shared-on', shareMode);
+    }
+
+    function updateBuildPickerUI() {
+      const b0 = BUILD_DEFS[selectedBuilds[0]];
+      const b1 = BUILD_DEFS[selectedBuilds[1]];
+      els.tabBuildP1.textContent = `P1 / オンライン: ${b0.short}`;
+      els.tabBuildP2.textContent = `P2（ローカル）: ${b1.short}`;
+      els.tabBuildP1.className = 'build-tab' + (buildPickerTab === 0 ? ' active-p1' : '');
+      els.tabBuildP2.className = 'build-tab' + (buildPickerTab === 1 ? ' active-p2' : '');
+
+      const activeId = selectedBuilds[buildPickerTab];
+      els.buildButtons.forEach((btn) => {
+        const bid = btn.dataset.build;
+        const isSel = bid === activeId;
+        btn.classList.remove('selected-p1', 'selected-p2');
+        if (isSel) btn.classList.add(buildPickerTab === 0 ? 'selected-p1' : 'selected-p2');
+        const mark = btn.querySelector('.build-sel-mark');
+        if (mark) mark.textContent = isSel ? '選択中' : '';
+      });
+    }
+
+    function updateHUD() {
+      if (players.length < 2) return;
+      els.uiRound.textContent = String(round);
+      els.uiBlockHp.textContent = String(currentBlockHp);
+      els.uiTotalClear.textContent = String(totalAllClears);
+
+      els.btnShareMode.textContent = shareMode ? '共通化: ON' : '共通化: OFF';
+      els.btnShareMode.classList.toggle('shared-on', shareMode);
+
+      els.cardP1.classList.toggle('p1-active', currentPlayer === 0);
+      els.cardP2.classList.toggle('p2-active', currentPlayer === 1);
+
+      updatePlayerCard(0, els.cardP1, els.buildLvP1, els.odP1, els.scoreP1, els.spP1, els.spBarP1, els.ballsP1, els.atkP1, els.skillsP1, els.dotsP1, els.advP1);
+      updatePlayerCard(1, els.cardP2, els.buildLvP2, els.odP2, els.scoreP2, els.spP2, els.spBarP2, els.ballsP2, els.atkP2, els.skillsP2, els.dotsP2, els.advP2);
+
+      const odReady = players[currentPlayer].overdriveReady;
+      els.btnFire.classList.toggle('p2-fire', currentPlayer === 1 && !odReady);
+      els.btnFire.classList.toggle('overdrive-fire', odReady);
+      els.btnFireText.textContent = odReady
+        ? `🔥必殺弾 FIRE! (残${shotsLeft}射)`
+        : `${PLAYER_THEME[currentPlayer].short} FIRE! (残${shotsLeft}射)`;
+    }
+
+    function updatePlayerCard(pIdx, cardEl, buildLvEl, odEl, scoreEl, spEl, spBarEl, ballsEl, atkEl, skillsEl, dotsEl, advEl) {
+      const p = players[pIdx];
+      const b = getBuild(pIdx);
+      const bDef = getPlayerBuildDef(pIdx);
+      const need = getRequiredSp(b.upgradeCount);
+
+      buildLvEl.textContent = `${bDef.short} Lv.${p.buildLv}`;
+      odEl.classList.toggle('show', p.overdriveReady);
+
+      cardEl.classList.toggle('aura-overdrive', p.overdriveReady);
+      cardEl.classList.toggle('aura-combo', !p.overdriveReady && b.skills.combo_master > 0);
+      cardEl.classList.toggle('aura-allmine', !p.overdriveReady && b.skills.all_mine > 0);
+
+      scoreEl.textContent = p.score.toLocaleString();
+      spEl.textContent = `${formatSp(b.sp)}/${need}`;
+      spBarEl.style.width = `${Math.min(100, (b.sp / need) * 100)}%`;
+
+      ballsEl.textContent = String(b.ballCount);
+      atkEl.textContent = String(Math.round(getEffectiveBallBaseAtk(pIdx, p.overdriveReady)));
+      advEl.classList.toggle('show', isAdversityReady(pIdx));
+
+      dotsEl.innerHTML = '';
+      const dotCount = currentPlayer === pIdx ? Math.max(0, shotsLeft) : BASE_SHOTS_PER_TURN;
+      for (let i = 0; i < Math.min(6, dotCount); i++) {
+        const d = document.createElement('span');
+        d.className = 'shot-dot' + (currentPlayer === pIdx ? (pIdx === 0 ? ' active-p1' : ' active-p2') : '');
+        dotsEl.appendChild(d);
+      }
+
+      let html = '';
+      for (let i = 0; i < SKILL_DEFS.length; i++) {
+        const def = SKILL_DEFS[i];
+        const lv = b.skills[def.id];
+        if (lv > 0) {
+          html += `<span class="mini-badge">${getSkillSvg(def.id, 'skill-svg-sm')}${lv > 1 ? lv : ''}</span>`;
+        }
+      }
+      skillsEl.innerHTML = html || '<span style="color:#64748b;">スキルなし</span>';
+    }
+
+    function setAimTilt(val) {
+      const clamped = Math.round(clamp(val, MIN_TILT, MAX_TILT) * 100) / 100;
+      if (clamped !== aimTilt) {
+        aimTilt = clamped;
+        trajectoryDirty = true;
+        updateAimUI();
+      }
+    }
+
+    function updateAimUI() {
+      const sign = aimTilt >= 0 ? '+' : '';
+      els.uiAngle.textContent = `${sign}${aimTilt.toFixed(2)}°`;
+      els.uiAngle.style.color = PLAYER_THEME[currentPlayer].color;
+    }
+
+    function updateSpeedButton() {
+      els.btnSpeed.classList.remove('speed-2x', 'speed-3x');
+      if (speedLevel === 2) els.btnSpeed.classList.add('speed-2x');
+      if (speedLevel === 3) els.btnSpeed.classList.add('speed-3x');
+      els.speedLabel.textContent = `速度: ${speedLevel}x`;
+    }
+
+    // ==========================================
+    // 固定ステップ更新ループ（60Hz）
+    // ==========================================
+    function stepSimulation() {
+      if (gameState === 'TITLE') return;
+
+      processIncomingActionQueue();
+
+      if (bannerTimer > 0) {
+        bannerTimer -= FIXED_DT;
+        if (bannerTimer <= 0) els.turnBanner.classList.add('hidden');
+      }
+
+      if (recoilOffset > 0) recoilOffset = Math.max(0, recoilOffset - 0.8);
+      if (shakeFrames > 0) shakeFrames--;
+      if (screenFlashAlpha > 0) screenFlashAlpha = Math.max(0, screenFlashAlpha - 0.04);
+
+      if (comboPopup) {
+        comboPopup.life -= FIXED_DT;
+        if (comboPopup.life <= 0) comboPopup = null;
+      }
+
+      for (let i = 0; i < blocks.length; i++) {
+        if (blocks[i].flash > 0) blocks[i].flash = Math.max(0, blocks[i].flash - 0.12);
+      }
+      for (let i = lasers.length - 1; i >= 0; i--) {
+        lasers[i].life -= 0.08;
+        if (lasers[i].life <= 0) lasers.splice(i, 1);
+      }
+      for (let i = effects.length - 1; i >= 0; i--) {
+        const ef = effects[i];
+        ef.life -= 0.06;
+        if (ef.type === 'ripple' || ef.type === 'shockwave' || ef.type === 'explosion') {
+          ef.r += (ef.maxR - ef.r) * 0.24;
+        }
+        if (ef.life <= 0) effects.splice(i, 1);
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= 0.045;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 0.7;
+        ft.life -= 0.022;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      if (gameState === 'SKILL') {
+        if (skillTimer > 0) skillTimer = Math.max(0, skillTimer - FIXED_DT);
+        if (skillTimer <= 0) {
+          if (isMyControlTurn(skillPendingPlayer)) {
+            if (!skillAutoSent && currentSkillChoices.length > 0) {
+              skillAutoSent = true;
+              const autoDef = currentSkillChoices[Math.floor(gameRng() * currentSkillChoices.length)];
+              requestSelectSkill(autoDef);
+            }
+          } else {
+            oppSkillGraceTimer += FIXED_DT;
+            if (oppSkillGraceTimer >= OPP_SKILL_GRACE_SEC && currentSkillChoices.length > 0) {
+              oppSkillGraceTimer = 0;
+              processedSeq++;
+              const autoDef = currentSkillChoices[Math.floor(gameRng() * currentSkillChoices.length)];
+              spawnFloatingText(LOGICAL_W / 2, LOGICAL_H * 0.35, '相手タイムアウト：自動選択', '#fcd34d');
+              executeSelectSkill(autoDef);
+            }
+          }
+        }
+        updateSkillTimerUI();
+      }
+
+      if (gameState === 'AIM' && bannerTimer <= 0 && !detailModalOpen) {
+        if (aimTimer > 0) {
+          aimTimer = Math.max(0, aimTimer - FIXED_DT);
+          if (aimTimer <= 5.0 && aimTimer > 0) {
+            const sec = Math.ceil(aimTimer);
+            if (sec < lastAimBeepSec) { lastAimBeepSec = sec; playTickSE(true); }
+          }
+        }
+        if (aimTimer <= 0) {
+          if (isMyControlTurn(currentPlayer)) {
+            requestFireShot();
+          } else {
+            oppAimGraceTimer += FIXED_DT;
+            if (oppAimGraceTimer >= OPP_AIM_GRACE_SEC) {
+              oppAimGraceTimer = 0;
+              processedSeq++;
+              setAimTilt(0.0);
+              spawnFloatingText(LOGICAL_W / 2, LOGICAL_H * 0.38, '相手タイムアウト：自動発射', '#fb7185');
+              executeFireShot();
+            }
+          }
+        }
+      }
+
+      const tPct = clamp((aimTimer / AIM_TIME_LIMIT_SEC) * 100, 0, 100);
+      els.timerBar.style.width = `${tPct}%`;
+      els.timerBar.style.background = aimTimer <= 5 ? '#fb7185' : PLAYER_THEME[currentPlayer].color;
+      els.timerText.textContent = aimTimer.toFixed(1);
+      els.timerText.classList.toggle('timer-urgent', gameState === 'AIM' && aimTimer <= 5);
+
+      if (gameState === 'FIRING') {
+        if (hitstopFrames > 0) { hitstopFrames--; return; }
+        for (let l = 0; l < speedLevel; l++) {
+          if (gameState !== 'FIRING') break;
+          updateFiringTick();
+        }
+      }
+    }
+
+    function updateFiringTick() {
+      shotElapsed += FIXED_DT;
+      const remain = SHOT_TIME_LIMIT_SEC - shotElapsed;
+      if (remain <= 3.0 && remain > 0) {
+        const sec = Math.ceil(remain);
+        if (sec < lastShotBeepSec) { lastShotBeepSec = sec; playTickSE(false); }
+      }
+
+      const p = players[currentPlayer];
+      const build = getBuild(currentPlayer);
+
+      if (fireQueueCount > 0) {
+        fireQueueTimer--;
+        if (fireQueueTimer <= 0) {
+          spawnOneBall();
+          fireQueueCount--;
+          const baseInterval = getPlayerBuildDef(currentPlayer).fireInterval || FIRE_INTERVAL_TICKS;
+          fireQueueTimer = (p.buildId === 'rush' && shotOverdriveActive) ? 1 : baseInterval;
+        }
+      }
+
+      for (let i = balls.length - 1; i >= 0; i--) {
+        const ball = balls[i];
+        const br = ball.r || BASE_BALL_R;
+        ball.trail.push({ x: ball.x, y: ball.y });
+        if (ball.trail.length > TRAIL_LEN) ball.trail.shift();
+
+        for (let s = 0; s < SUBSTEPS; s++) {
+          ball.vy += GRAVITY / SUBSTEPS;
+          ball.x += ball.vx / SUBSTEPS;
+          ball.y += ball.vy / SUBSTEPS;
+
+          let wallHit = false;
+          let hitCeiling = false;
+          if (ball.x - br < 0) { ball.x = br; ball.vx = Math.abs(ball.vx); wallHit = true; }
+          else if (ball.x + br > LOGICAL_W) { ball.x = LOGICAL_W - br; ball.vx = -Math.abs(ball.vx); wallHit = true; }
+          if (ball.y - br < TOP_OFFSET) { ball.y = TOP_OFFSET + br; ball.vy = Math.abs(ball.vy); wallHit = true; hitCeiling = true; }
+
+          if (wallHit) {
+            if (!ball.hasHitWall && (build.skills.wall_boost > 0 || p.buildId === 'trick')) {
+              effects.push({ type: 'shockwave', x: ball.x, y: ball.y, r: 6, maxR: 28, color: '#c084fc', life: 1.0 });
+            }
+            ball.hasHitWall = true;
+            ball.wallBounceCount = (ball.wallBounceCount || 0) + 1;
+            applyAccelBounce(ball);
+
+            // トリック型 Lv4：天井反射ブースト
+            if (hitCeiling && p.buildId === 'trick' && p.buildLv >= 4 && !ball.ceilingBoosted) {
+              ball.ceilingBoosted = true;
+              const spd = Math.hypot(ball.vx, ball.vy);
+              if (spd > 0.1) {
+                const nextSpd = Math.min(MAX_BALL_SPEED, spd * 1.25);
+                const r = nextSpd / spd;
+                ball.vx *= r;
+                ball.vy *= r;
+              }
+              effects.push({ type: 'shockwave', x: ball.x, y: ball.y, r: 8, maxR: 34, color: '#38bdf8', life: 1.0 });
+              spawnFloatingText(ball.x, ball.y + 14, 'SKY BOOST!', '#38bdf8');
+            }
+
+            // トリック型 Lv5：必殺弾ミラー分裂（±10°）
+            if (p.buildId === 'trick' && p.buildLv >= 5 && shotOverdriveActive && !ball.mirrorSplitUsed) {
+              ball.mirrorSplitUsed = true;
+              const baseAng = Math.atan2(ball.vy, ball.vx);
+              const spd = Math.hypot(ball.vx, ball.vy);
+              const angA = baseAng - (10 * Math.PI / 180);
+              const angB = baseAng + (10 * Math.PI / 180);
+              ball.vx = Math.cos(angA) * spd;
+              ball.vy = Math.sin(angA) * spd;
+              balls.push({
+                x: ball.x, y: ball.y, r: br,
+                vx: Math.cos(angB) * spd, vy: Math.sin(angB) * spd,
+                hasHitWall: true, wallBounceCount: ball.wallBounceCount,
+                ceilingBoosted: ball.ceilingBoosted, mirrorSplitUsed: true,
+                bounceCount: ball.bounceCount, pierceLeft: ball.pierceLeft,
+                onePunchActive: false, paintActive: false, canSplitOnHit: false,
+                dmgScale: 1.0, insideBlocks: new Set(), trail: []
+              });
+              effects.push({ type: 'shockwave', x: ball.x, y: ball.y, r: 6, maxR: 30, color: '#00f5ff', life: 1.0 });
+            }
+          }
+
+          // +1 アイテム回収判定
+          for (let j = 0; j < items.length; j++) {
+            const it = items[j];
+            if (it.collected) continue;
+            if (Math.hypot(ball.x - it.x, ball.y - it.y) < br + it.r) {
+              it.collected = true;
+              build.ballCount++;
+              playItemSE();
+              spawnParticles(it.x, it.y, '#34d399', 10);
+              spawnFloatingText(it.x, it.y, '+1 BALL!', '#6ee7b7');
+            }
+          }
+
+          resolveBlockCollisions(ball, blocks, false, (b, pierced) => {
+            handleBallHitBlock(ball, b, pierced);
+          });
+        }
+
+        if (ball.y - br > LOGICAL_H) balls.splice(i, 1);
+      }
+
+      blocks = blocks.filter((b) => b.hp > 0);
+      checkAllClear();
+      if (shotFinished) return;
+
+      updateHUD();
+
+      if (shotElapsed >= SHOT_TIME_LIMIT_SEC || (fireQueueCount === 0 && balls.length === 0)) {
+        if (shotElapsed >= SHOT_TIME_LIMIT_SEC) {
+          for (let i = 0; i < balls.length; i++) spawnParticles(balls[i].x, balls[i].y, '#94a3b8', 4);
+        }
+        finishShot();
+      }
+    }
+
+    // ==========================================
+    // 描画（60fps軽量設計・shadowBlur不使用）
+    // ==========================================
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function render() {
+      if (gameState === 'TITLE' || !els.ctx) return;
+      const ctx = els.ctx;
+
+      ctx.save();
+      if (shakeFrames > 0) {
+        ctx.translate((Math.random() - 0.5) * shakePower * 2, (Math.random() - 0.5) * shakePower * 2);
+      }
+
+      ctx.fillStyle = '#070d1d';
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let c = 1; c < COLS; c++) {
+        ctx.moveTo(c * CELL, TOP_OFFSET);
+        ctx.lineTo(c * CELL, TOP_OFFSET + ROWS * CELL);
+      }
+      for (let r = 0; r <= ROWS; r++) {
+        ctx.moveTo(0, TOP_OFFSET + r * CELL);
+        ctx.lineTo(LOGICAL_W, TOP_OFFSET + r * CELL);
+      }
+      ctx.stroke();
+
+      const showAim = gameState === 'AIM' && isMyControlTurn(currentPlayer);
+      if (showAim && trajectoryDirty) computeTrajectory();
+      const predictMap = (showAim && trajectoryCache) ? trajectoryCache.predictMap : null;
+
+      for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i];
+        if (b.hp <= 0) continue;
+
+        const vx = b.x + VISUAL_PAD;
+        const vy = b.y + VISUAL_PAD;
+        const vw = b.w - VISUAL_PAD * 2;
+        const vh = b.h - VISUAL_PAD * 2;
+
+        let fill = '#334155';
+        let stroke = '#64748b';
+        if (b.owner === 0) { fill = '#0e7490'; stroke = '#22d3ee'; }
+        else if (b.owner === 1) { fill = '#9f1239'; stroke = '#fb7185'; }
+
+        drawRoundRect(ctx, vx, vy, vw, vh, CORNER_R);
+        ctx.fillStyle = b.flash > 0.2 ? '#ffffff' : fill;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+
+        if (b.owner !== -1) {
+          ctx.fillStyle = b.owner === 0 ? '#a5f3fc' : '#fecdd3';
+          ctx.font = 'bold 9px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(b.owner === 0 ? 'P1' : 'P2', vx + 4, vy + 3);
+        }
+
+        ctx.fillStyle = b.flash > 0.2 ? '#0f172a' : '#ffffff';
+        ctx.font = '900 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(b.hp), b.x + b.w / 2, b.y + b.h / 2 - (predictMap && predictMap.has(b.id) ? 4 : 0));
+
+        if (predictMap && predictMap.has(b.id)) {
+          const rem = predictMap.get(b.id);
+          drawRoundRect(ctx, vx - 1, vy - 1, vw + 2, vh + 2, CORNER_R + 1);
+          ctx.strokeStyle = rem === 0 ? '#f43f5e' : '#fde047';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          const badgeY = b.y + b.h - 11;
+          if (rem === 0) {
+            drawRoundRect(ctx, b.x + 7, badgeY - 7, b.w - 14, 14, 4);
+            ctx.fillStyle = '#e11d48';
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 10px sans-serif';
+            ctx.fillText('→0💥', b.x + b.w / 2, badgeY);
+          } else {
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 11px sans-serif';
+            ctx.fillText(`→${rem}`, b.x + b.w / 2, badgeY);
+          }
+        }
+      }
+
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (it.collected) continue;
+        it.pulse += 0.08;
+        const pr = it.r + Math.sin(it.pulse) * 1.5;
+
+        ctx.beginPath();
+        ctx.arc(it.x, it.y, pr, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#34d399';
+        ctx.stroke();
+
+        ctx.fillStyle = '#a7f3d0';
+        ctx.font = '900 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('+1', it.x, it.y);
+      }
+
+      if (showAim && trajectoryCache && trajectoryCache.points.length > 1) {
+        const pts = trajectoryCache.points;
+        const odReady = players[currentPlayer].overdriveReady;
+        ctx.lineWidth = odReady ? 3.0 : 2.2;
+        ctx.setLineDash([6, 6]);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.beginPath();
+          ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+          ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.strokeStyle = pts[i].pierced ? '#00f5ff' : (odReady ? '#fb923c' : PLAYER_THEME[currentPlayer].color);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      }
+
+      for (let i = 0; i < lasers.length; i++) {
+        const lz = lasers[i];
+        ctx.beginPath();
+        ctx.moveTo(lz.x1, lz.y1);
+        ctx.lineTo(lz.x2, lz.y2);
+        ctx.strokeStyle = `rgba(251, 191, 36, ${lz.life})`;
+        ctx.lineWidth = 5 * lz.life;
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < effects.length; i++) {
+        const ef = effects[i];
+        ctx.globalAlpha = Math.max(0, ef.life);
+        if (ef.type === 'explosion') {
+          ctx.beginPath();
+          ctx.arc(ef.x, ef.y, ef.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.22)';
+          ctx.fill();
+          ctx.strokeStyle = ef.color;
+          ctx.lineWidth = 4 * ef.life;
+          ctx.stroke();
+        } else if (ef.type === 'ripple' || ef.type === 'shockwave') {
+          ctx.beginPath();
+          ctx.arc(ef.x, ef.y, ef.r, 0, Math.PI * 2);
+          ctx.strokeStyle = ef.color;
+          ctx.lineWidth = ef.type === 'ripple' ? 3 : 2.5;
+          ctx.stroke();
+        } else if (ef.type === 'lockon') {
+          ctx.beginPath();
+          ctx.arc(ef.x, ef.y, ef.r * ef.life + 8, 0, Math.PI * 2);
+          ctx.strokeStyle = ef.color;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        } else if (ef.type === 'slash') {
+          const len = 26;
+          ctx.beginPath();
+          ctx.moveTo(ef.x - Math.cos(ef.ang) * len, ef.y - Math.sin(ef.ang) * len);
+          ctx.lineTo(ef.x + Math.cos(ef.ang) * len, ef.y + Math.sin(ef.ang) * len);
+          ctx.strokeStyle = ef.color;
+          ctx.lineWidth = 3.5 * ef.life;
+          ctx.stroke();
+        } else if (ef.type === 'cross') {
+          const s = 18;
+          ctx.strokeStyle = ef.color;
+          ctx.lineWidth = 4 * ef.life;
+          ctx.beginPath();
+          ctx.moveTo(ef.x - s, ef.y - s);
+          ctx.lineTo(ef.x + s, ef.y + s);
+          ctx.moveTo(ef.x + s, ef.y - s);
+          ctx.lineTo(ef.x - s, ef.y + s);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1.0;
+
+      const build = getBuild(currentPlayer);
+      const baseBallColor = PLAYER_THEME[currentPlayer].color;
+      for (let i = 0; i < balls.length; i++) {
+        const ball = balls[i];
+        const br = ball.r || BASE_BALL_R;
+        const isWallBoosted = ball.hasHitWall && build.skills.wall_boost > 0;
+        const trailCol = ball.onePunchActive
+          ? '#fde047'
+          : (shotOverdriveActive ? '#fb923c' : (shotAdversityActive ? '#f43f5e' : (isWallBoosted ? '#c084fc' : baseBallColor)));
+
+        for (let t = 0; t < ball.trail.length; t++) {
+          const tp = ball.trail[t];
+          const ratio = (t + 1) / (ball.trail.length + 1);
+          ctx.beginPath();
+          ctx.arc(tp.x, tp.y, br * ratio * 0.85, 0, Math.PI * 2);
+          ctx.fillStyle = trailCol;
+          ctx.globalAlpha = ratio * 0.4;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1.0;
+
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, br, 0, Math.PI * 2);
+        ctx.fillStyle = ball.onePunchActive ? '#fef08a' : (isWallBoosted ? '#f5d0fe' : '#ffffff');
+        ctx.fill();
+        ctx.lineWidth = ball.onePunchActive ? 3.5 : 2.5;
+        ctx.strokeStyle = trailCol;
+        ctx.stroke();
+      }
+
+      const rad = (-90 + aimTilt) * (Math.PI / 180);
+      const rx = launcherX - Math.cos(rad) * recoilOffset;
+      const ry = LAUNCH_Y - Math.sin(rad) * recoilOffset;
+      const odReady = players[currentPlayer] && players[currentPlayer].overdriveReady;
+
+      ctx.beginPath();
+      ctx.arc(rx, ry, odReady ? 16 : 13, 0, Math.PI * 2);
+      ctx.fillStyle = odReady ? '#431407' : '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = odReady ? '#fb923c' : PLAYER_THEME[currentPlayer].color;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.lineTo(rx + Math.cos(rad) * 24, ry + Math.sin(rad) * 24);
+      ctx.lineWidth = odReady ? 5 : 4;
+      ctx.strokeStyle = odReady ? '#fde047' : '#ffffff';
+      ctx.stroke();
+
+      for (let i = 0; i < particles.length; i++) {
+        const pt = particles[i];
+        ctx.globalAlpha = Math.max(0, pt.life);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1.0;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < floatingTexts.length; i++) {
+        const ft = floatingTexts[i];
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = '900 13px sans-serif';
+        ctx.fillStyle = '#020617';
+        ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1.0;
+
+      if (gameState === 'AIM' && aimTimer <= 5.0 && aimTimer > 0 && bannerTimer <= 0 && !detailModalOpen) {
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.32)';
+        ctx.font = '900 120px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(Math.ceil(aimTimer)), LOGICAL_W / 2, LOGICAL_H * 0.5);
+      }
+
+      if (gameState === 'FIRING' && !allClearTriggered) {
+        const remain = SHOT_TIME_LIMIT_SEC - shotElapsed;
+        if (remain <= 3.0 && remain > 0) {
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.font = '900 100px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(Math.ceil(remain)), LOGICAL_W / 2, LOGICAL_H * 0.52);
+        }
+      }
+
+      if (comboPopup) {
+        const t = comboPopup.life / comboPopup.maxLife;
+        const scale = t > 0.8 ? 1 + (1 - t) * 1.2 : 1.0;
+        ctx.save();
+        ctx.translate(LOGICAL_W / 2, LOGICAL_H * 0.44);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = Math.min(1, t * 2.2);
+        ctx.font = '900 32px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#020617';
+        ctx.fillText(comboPopup.text, 2, 2);
+        ctx.fillStyle = comboPopup.color;
+        ctx.fillText(comboPopup.text, 0, 0);
+        ctx.restore();
+      }
+
+      if (screenFlashAlpha > 0) {
+        ctx.fillStyle = screenFlashColor;
+        ctx.globalAlpha = screenFlashAlpha;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+        ctx.globalAlpha = 1.0;
+      }
+
+      ctx.restore();
+    }
+
+    function resizeCanvas() {
+      if (!els.container || !els.canvas || !els.ctx) return;
+      const rect = els.container.getBoundingClientRect();
+      const availW = Math.max(240, (rect.width || window.innerWidth) - 2);
+      const availH = Math.max(200, (rect.height || (window.innerHeight - 200)) - 2);
+      const aspect = LOGICAL_W / LOGICAL_H;
+
+      let displayW = availW;
+      let displayH = displayW / aspect;
+      if (displayH > availH) {
+        displayH = availH;
+        displayW = displayH * aspect;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      els.canvas.style.width = `${Math.floor(displayW)}px`;
+      els.canvas.style.height = `${Math.floor(displayH)}px`;
+      els.canvas.width = Math.max(1, Math.floor(LOGICAL_W * dpr));
+      els.canvas.height = Math.max(1, Math.floor(LOGICAL_H * dpr));
+      els.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // ==========================================
+    // イベント登録（最優先・同期的に安全バインド）
+    // ==========================================
+    function bindAllEvents() {
+      on('tab-build-p1', 'click', () => { ensureAudio(); buildPickerTab = 0; updateBuildPickerUI(); });
+      on('tab-build-p2', 'click', () => { ensureAudio(); buildPickerTab = 1; updateBuildPickerUI(); });
+
+      els.buildButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          ensureAudio();
+          const bid = btn.dataset.build;
+          if (!BUILD_DEFS[bid]) return;
+          selectedBuilds[buildPickerTab] = bid;
+          updateBuildPickerUI();
+        });
+      });
+
+      on('btn-title-share', 'click', () => {
+        ensureAudio();
+        shareMode = !shareMode;
+        updateTitleShareButton();
+      });
+
+      on('btn-start-local', 'click', () => {
+        ensureAudio();
+        cleanupOnlineRoom();
+        els.screenTitle.classList.add('hidden');
+        startMatch();
+      });
+
+      on('btn-open-online', 'click', () => {
+        ensureAudio();
+        els.lobbyMain.classList.add('hidden');
+        els.lobbyOnline.classList.remove('hidden');
+      });
+
+      on('btn-open-codex', 'click', () => {
+        ensureAudio();
+        renderCodex('builds');
+        els.codexTabs.querySelectorAll('.codex-tab').forEach((t) => t.classList.toggle('active', t.dataset.cat === 'builds'));
+        els.modalCodex.classList.remove('hidden');
+      });
+
+      on('btn-close-codex', 'click', () => els.modalCodex.classList.add('hidden'));
+
+      on('codex-tabs', 'click', (e) => {
+        const btn = e.target.closest('.codex-tab');
+        if (!btn) return;
+        const cat = btn.dataset.cat || 'builds';
+        els.codexTabs.querySelectorAll('.codex-tab').forEach((t) => t.classList.toggle('active', t === btn));
+        renderCodex(cat);
+      });
+
+      on('btn-back-main', 'click', () => {
+        els.lobbyOnline.classList.add('hidden');
+        els.lobbyMain.classList.remove('hidden');
+      });
+
+      on('btn-create-room', 'click', () => { ensureAudio(); createOnlineRoom(); });
+      on('btn-join-room', 'click', () => { ensureAudio(); joinOnlineRoom(); });
+
+      on('btn-copy-code', 'click', () => {
+        if (!currentRoomCode) return;
+        const ta = document.createElement('textarea');
+        ta.value = currentRoomCode;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          els.waitingStatus.textContent = `コード「${currentRoomCode}」をコピーしました！相手を待機中...`;
+        } catch (_) {}
+        document.body.removeChild(ta);
+      });
+
+      on('btn-cancel-room', 'click', () => {
+        cleanupOnlineRoom();
+        els.lobbyWaiting.classList.add('hidden');
+        els.lobbyOnline.classList.remove('hidden');
+        setLobbyStatus('ルームをキャンセルしました', false);
+      });
+
+      on('btn-home', 'click', () => { ensureAudio(); returnToTitle(); });
+      on('btn-go-title', 'click', () => { ensureAudio(); returnToTitle(); });
+
+      on('btn-leave-online', 'click', () => { ensureAudio(); els.modalLeaveConfirm.classList.remove('hidden'); });
+      on('btn-leave-cancel', 'click', () => els.modalLeaveConfirm.classList.add('hidden'));
+      on('btn-leave-ok', 'click', () => { notifyLeaveRoomSync(); returnToTitle(); });
+      on('btn-opp-left-title', 'click', returnToTitle);
+
+      window.addEventListener('beforeunload', notifyLeaveRoomSync);
+      window.addEventListener('pagehide', notifyLeaveRoomSync);
+
+      let isCanvasDragging = false;
+      let isVernierDragging = false;
+      let vernierLastX = 0;
+      let vernierBgPos = 0;
+
+      function updateAngleFromPointer(clientX, clientY) {
+        const rect = els.canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const lx = ((clientX - rect.left) / rect.width) * LOGICAL_W;
+        const ly = ((clientY - rect.top) / rect.height) * LOGICAL_H;
+        const dx = lx - launcherX;
+        const dy = ly - LAUNCH_Y;
+        if (dy < -8) setAimTilt(Math.atan2(dx, -dy) * (180 / Math.PI));
+      }
+
+      on('game-canvas', 'pointerdown', (e) => {
+        ensureAudio();
+        if (gameState !== 'AIM' || !isMyControlTurn(currentPlayer)) return;
+        isCanvasDragging = true;
+        if (els.canvas.setPointerCapture) { try { els.canvas.setPointerCapture(e.pointerId); } catch (_) {} }
+        updateAngleFromPointer(e.clientX, e.clientY);
+      });
+      on('game-canvas', 'pointermove', (e) => {
+        if (!isCanvasDragging || gameState !== 'AIM' || !isMyControlTurn(currentPlayer)) return;
+        updateAngleFromPointer(e.clientX, e.clientY);
+      });
+      on('game-canvas', 'pointerup', () => { isCanvasDragging = false; });
+      on('game-canvas', 'pointercancel', () => { isCanvasDragging = false; });
+      on('game-canvas', 'touchstart', (e) => { e.preventDefault(); }, { passive: false });
+      on('game-canvas', 'touchmove', (e) => { e.preventDefault(); }, { passive: false });
+
+      on('vernier-pad', 'pointerdown', (e) => {
+        ensureAudio();
+        if (gameState !== 'AIM' || !isMyControlTurn(currentPlayer)) return;
+        isVernierDragging = true;
+        vernierLastX = e.clientX;
+        if (els.vernierPad.setPointerCapture) { try { els.vernierPad.setPointerCapture(e.pointerId); } catch (_) {} }
+      });
+      on('vernier-pad', 'pointermove', (e) => {
+        if (!isVernierDragging || gameState !== 'AIM' || !isMyControlTurn(currentPlayer)) return;
+        const dx = e.clientX - vernierLastX;
+        vernierLastX = e.clientX;
+        vernierBgPos += dx;
+        els.vernierPad.style.backgroundPosition = `${vernierBgPos}px 0px`;
+        setAimTilt(aimTilt + dx * 0.02);
+      });
+      on('vernier-pad', 'pointerup', () => { isVernierDragging = false; });
+      on('vernier-pad', 'pointercancel', () => { isVernierDragging = false; });
+      on('vernier-pad', 'touchstart', (e) => { e.preventDefault(); }, { passive: false });
+      on('vernier-pad', 'touchmove', (e) => { e.preventDefault(); }, { passive: false });
+
+      on('angle-reset-box', 'click', () => {
+        ensureAudio();
+        if (gameState === 'AIM' && isMyControlTurn(currentPlayer)) {
+          setAimTilt(0.0);
+          playTone(520, 'sine', 0.05, 0.06);
+        }
+      });
+
+      on('btn-nudge-m001', 'click', () => { ensureAudio(); if (gameState === 'AIM' && isMyControlTurn(currentPlayer)) setAimTilt(aimTilt - 0.01); });
+      on('btn-nudge-p001', 'click', () => { ensureAudio(); if (gameState === 'AIM' && isMyControlTurn(currentPlayer)) setAimTilt(aimTilt + 0.01); });
+      on('btn-fire', 'click', requestFireShot);
+
+      on('btn-speed', 'click', () => {
+        ensureAudio();
+        speedLevel = speedLevel >= 3 ? 1 : speedLevel + 1;
+        updateSpeedButton();
+      });
+
+      on('btn-share-mode', 'click', () => {
+        if (isOnline) return;
+        ensureAudio();
+        shareMode = !shareMode;
+        startMatch();
+      });
+
+      on('btn-restart', 'click', () => {
+        if (isOnline) return;
+        ensureAudio();
+        startMatch();
+      });
+
+      on('btn-mute', 'click', () => {
+        isMuted = !isMuted;
+        els.muteIcon.textContent = isMuted ? '🔇' : '🔊';
+      });
+
+      on('card-p1', 'click', () => { ensureAudio(); openSkillDetail(0); });
+      on('card-p2', 'click', () => { ensureAudio(); openSkillDetail(1); });
+      on('btn-close-detail', 'click', () => {
+        els.modalDetail.classList.add('hidden');
+        detailModalOpen = false;
+      });
+
+      on('btn-reroll', 'click', requestSkillReroll);
+      on('btn-retry', 'click', () => { ensureAudio(); if (!isOnline) startMatch(); });
+    }
+
+    // ==========================================
+    // メインループ（固定タイムステップ）
+    // ==========================================
+    let lastTime = 0;
+    let accumulator = 0;
+
+    function mainLoop(ts) {
+      if (!lastTime) lastTime = ts;
+      const dt = Math.min(0.1, (ts - lastTime) / 1000);
+      lastTime = ts;
+      accumulator += dt;
+
+      while (accumulator >= FIXED_DT) {
+        stepSimulation();
+        accumulator -= FIXED_DT;
+      }
+
+      render();
+      requestAnimationFrame(mainLoop);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const canvasEl = byId('game-canvas');
+      els = {
+        screenTitle: byId('screen-title'),
+        lobbyMain: byId('lobby-main'),
+        lobbyOnline: byId('lobby-online'),
+        lobbyWaiting: byId('lobby-waiting'),
+        tabBuildP1: byId('tab-build-p1'),
+        tabBuildP2: byId('tab-build-p2'),
+        buildButtons: Array.from(document.querySelectorAll('.build-btn[data-build]')),
+        btnTitleShare: byId('btn-title-share'),
+        lobbyStatus: byId('lobby-status'),
+        inputRoomCode: byId('input-room-code'),
+        displayRoomCode: byId('display-room-code'),
+        waitingStatus: byId('waiting-status'),
+
+        modalCodex: byId('modal-codex'),
+        codexTabs: byId('codex-tabs'),
+        codexList: byId('codex-list'),
+
+        canvas: canvasEl,
+        ctx: canvasEl ? canvasEl.getContext('2d') : null,
+        container: byId('canvas-container'),
+
+        btnHome: byId('btn-home'),
+        btnLeaveOnline: byId('btn-leave-online'),
+        uiRound: byId('ui-round'),
+        uiBlockHp: byId('ui-block-hp'),
+        uiTotalClear: byId('ui-total-clear'),
+        netBadge: byId('net-badge'),
+        btnShareMode: byId('btn-share-mode'),
+        btnRestart: byId('btn-restart'),
+        muteIcon: byId('mute-icon'),
+        timerBar: byId('timer-bar'),
+        timerText: byId('timer-text'),
+
+        cardP1: byId('card-p1'),
+        cardP2: byId('card-p2'),
+        buildLvP1: byId('build-lv-p1'),
+        buildLvP2: byId('build-lv-p2'),
+        odP1: byId('od-p1'),
+        odP2: byId('od-p2'),
+        youP1: byId('you-p1'),
+        youP2: byId('you-p2'),
+        advP1: byId('adv-p1'),
+        advP2: byId('adv-p2'),
+        dotsP1: byId('dots-p1'),
+        dotsP2: byId('dots-p2'),
+        scoreP1: byId('score-p1'),
+        scoreP2: byId('score-p2'),
+        spP1: byId('sp-p1'),
+        spP2: byId('sp-p2'),
+        spBarP1: byId('sp-bar-p1'),
+        spBarP2: byId('sp-bar-p2'),
+        ballsP1: byId('balls-p1'),
+        ballsP2: byId('balls-p2'),
+        atkP1: byId('atk-p1'),
+        atkP2: byId('atk-p2'),
+        skillsP1: byId('skills-p1'),
+        skillsP2: byId('skills-p2'),
+
+        aimHint: byId('aim-hint'),
+        turnBanner: byId('turn-banner'),
+        turnBannerBox: byId('turn-banner-box'),
+        turnBannerTitle: byId('turn-banner-title'),
+        turnBannerSub: byId('turn-banner-sub'),
+        oppSkillOverlay: byId('opp-skill-overlay'),
+        oppSkillTimerTxt: byId('opp-skill-timer-txt'),
+
+        panelAim: byId('panel-aim'),
+        panelWaiting: byId('panel-waiting'),
+        panelFiring: byId('panel-firing'),
+        vernierPad: byId('vernier-pad'),
+        uiAngle: byId('ui-angle'),
+        btnFire: byId('btn-fire'),
+        btnFireText: byId('btn-fire-text'),
+        btnSpeed: byId('btn-speed'),
+        speedLabel: byId('speed-label'),
+
+        modalSkill: byId('modal-skill'),
+        skillModalTitle: byId('skill-modal-title'),
+        skillPickerLabel: byId('skill-picker-label'),
+        skillTimerSec: byId('skill-timer-sec'),
+        skillTimerBar: byId('skill-timer-bar'),
+        skillListEl: byId('skill-list'),
+        btnReroll: byId('btn-reroll'),
+
+        modalDetail: byId('modal-skill-detail'),
+        detailTitle: byId('detail-title'),
+        detailSub: byId('detail-sub'),
+        detailList: byId('detail-list'),
+
+        modalLeaveConfirm: byId('modal-leave-confirm'),
+        modalOpponentLeft: byId('modal-opponent-left'),
+        oppLeftReason: byId('opp-left-reason'),
+
+        modalGameover: byId('modal-gameover'),
+        goModeBadge: byId('go-mode-badge'),
+        goWinner: byId('go-winner'),
+        goSub: byId('go-sub'),
+        goScoreP1: byId('go-score-p1'),
+        goScoreP2: byId('go-score-p2'),
+        goMetaP1: byId('go-meta-p1'),
+        goMetaP2: byId('go-meta-p2'),
+        goSkillsP1: byId('go-skills-p1'),
+        goSkillsP2: byId('go-skills-p2'),
+        btnRetry: byId('btn-retry')
+      };
+
+      bindAllEvents();
+      updateBuildPickerUI();
+      resizeCanvas();
+      updateTitleShareButton();
+
+      window.addEventListener('resize', resizeCanvas);
+      if (typeof ResizeObserver !== 'undefined' && els.container) {
+        try { new ResizeObserver(resizeCanvas).observe(els.container); } catch (_) {}
+      }
+
+      initFirebase();
+      requestAnimationFrame(mainLoop);
+    });
+  </script>
+</body>
+</html>

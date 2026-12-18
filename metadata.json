@@ -1,0 +1,6 @@
+{
+  "name": "バズローグ | BUZZ ROGUE",
+  "description": "10ターン制ローグライク2D対戦ブロック崩し。一掃によるHPインフレ・連続一掃加速・パワー型ギガバスターとスキル構築で勝利を掴め。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
